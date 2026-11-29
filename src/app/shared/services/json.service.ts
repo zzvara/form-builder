@@ -135,9 +135,7 @@ export class JsonService {
       reader.onload = (event: ProgressEvent<FileReader>) => {
         const target = event.target;
         if (!target || typeof target.result !== 'string') {
-          observer.error(
-            new Error('Failed to parse JSON file. Please ensure the file is valid.'),
-          );
+          observer.error(new Error('Failed to parse JSON file. Please ensure the file is valid.'));
           return;
         }
 
@@ -145,9 +143,7 @@ export class JsonService {
         try {
           json = JSON.parse(target.result);
         } catch {
-          observer.error(
-            new Error('Failed to parse JSON file. Please ensure the file is valid.'),
-          );
+          observer.error(new Error('Failed to parse JSON file. Please ensure the file is valid.'));
           return;
         }
 

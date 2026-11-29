@@ -32,7 +32,7 @@ import control. They do not seed local storage or mock application services.
 | `choice-fields.spec.ts`          | Duplicate option rejection, adding/renaming/removing options, radio exclusivity, dropdown multiple selections, checked/disabled checkbox defaults, persistence |
 | `field-validation.spec.ts`       | Required-text error/recovery, maximum length and character counter, multiline answers, numeric step/min/max, persistence                                       |
 | `field-tooltips.spec.ts`         | Tooltip text required in the settings, info icon and tooltip on hover in the text, number, date, range, time, and dropdown previews, persistence, removal      |
-| `field-required.spec.ts`         | Required-message settings and persistence for required inputs; preview validation after clearing checkbox answers and leaving radio groups empty          |
+| `field-required.spec.ts`         | Required-message settings and persistence for required inputs; preview validation after clearing checkbox answers and leaving radio groups empty               |
 | `field-placeholders.spec.ts`     | Placeholder in the text, number, date, range (`start\|end`), time, text area, dropdown, and image upload previews, persistence, removal                        |
 | `field-defaults.spec.ts`         | Default value chosen in the settings and shown in the preview (text, number, date, range, time, text area, dropdown, radio), persistence, switching it off     |
 | `date-time-fields.spec.ts`       | Date, range and time selection, week numbers, date modes and formats, date/time bounds, existing values, persistence                                           |
@@ -48,10 +48,10 @@ import control. They do not seed local storage or mock application services.
 | `preferences.spec.ts`            | English/Hungarian translation and rendered light/dark theme across reloads, the Hungarian editor flow without leaked translation keys                          |
 | `dashboard-projects.spec.ts`     | Delete cancellation/persistence in list and card view, saved card content, reopening projects, title sorting, empty-state creation buttons                     |
 | `project-export.spec.ts`         | Results statistics, downloaded JSON contents, import into empty storage, with/without history                                                                  |
-| `project-import.spec.ts`         | Structured project export/import, visible errors for rejected files and recovery, import after visiting results, safe rendering of imported descriptions     |
+| `project-import.spec.ts`         | Structured project export/import, visible errors for rejected files and recovery, import after visiting results, safe rendering of imported descriptions       |
 | `keyboard-access.spec.ts`        | Enter/Space on the layout toggle, opening a project, submitting the form and returning home with the keyboard, delete and language controls                    |
 | `responsive.spec.ts`             | Phone dashboard cards, repeated-section settings drawer after narrowing the window, empty form drop area on narrow windows                                     |
-| `palette-search.spec.ts`         | Searching English and Hungarian component labels, including an uppercase accented substring                                                                   |
+| `palette-search.spec.ts`         | Searching English and Hungarian component labels, including an uppercase accented substring                                                                    |
 
 This is workflow coverage, not an instrumented line/branch coverage percentage.
 Questions cannot be moved into, out of, or within a section while its reorder lock is enabled.

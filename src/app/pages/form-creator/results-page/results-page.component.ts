@@ -149,5 +149,4 @@ export class ResultsPageComponent implements OnInit {
       );
     }
   }
-
 }
