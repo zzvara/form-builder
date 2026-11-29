@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, OnInit, signal, Signal, computed } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  signal,
+  Signal,
+  computed,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Project, ProjectVersion } from '@interfaces/project';
@@ -54,7 +61,8 @@ export class ComponentsPageComponent implements OnInit {
   public readonly inlineEdit: Signal<InlineEdit> = this._inlineEdit.asReadonly();
 
   private readonly _projectHistory = signal<ProjectVersion<Project>[]>([]);
-  public readonly projectHistory: Signal<ProjectVersion<Project>[]> = this._projectHistory.asReadonly();
+  public readonly projectHistory: Signal<ProjectVersion<Project>[]> =
+    this._projectHistory.asReadonly();
 
   public readonly hasPreviousVersion = computed(() => {
     const current = this.store.currentVersion();
@@ -73,7 +81,7 @@ export class ComponentsPageComponent implements OnInit {
     private modal: NzModalService,
     private translate: TranslateService,
     private projectService: ProjectService<Project>,
-    public store: FormBuilderStore
+    public store: FormBuilderStore,
   ) {}
 
   ngOnInit(): void {
@@ -127,9 +135,13 @@ export class ComponentsPageComponent implements OnInit {
   }
 
   public getChangeItemsForVersion(
-    version: ProjectVersion<Project>
+    version: ProjectVersion<Project>,
   ): Array<{ key: string; before: any; after: any }> {
-    return this.getDiffItems(version).map((d) => ({ key: d.key, before: d.before, after: d.after }));
+    return this.getDiffItems(version).map((d) => ({
+      key: d.key,
+      before: d.before,
+      after: d.after,
+    }));
   }
 
   openDiffModal(version: ProjectVersion<Project>): void {
@@ -137,7 +149,9 @@ export class ComponentsPageComponent implements OnInit {
     const title =
       prev > 0
         ? this.translate.instant('COMPONENTS.CHANGE_SUMMARY.CHANGES_SINCE', { version: prev })
-        : this.translate.instant('COMPONENTS.CHANGE_SUMMARY.CHANGES_SINCE', { version: version.versionNum });
+        : this.translate.instant('COMPONENTS.CHANGE_SUMMARY.CHANGES_SINCE', {
+            version: version.versionNum,
+          });
 
     this.modal.create({
       nzTitle: title,
@@ -162,6 +176,6 @@ export class ComponentsPageComponent implements OnInit {
   }
 
   onInlineEditChange(enabled: boolean): void {
-    this._inlineEdit.update(state => ({ ...state, enabled }));
+    this._inlineEdit.update((state) => ({ ...state, enabled }));
   }
 }

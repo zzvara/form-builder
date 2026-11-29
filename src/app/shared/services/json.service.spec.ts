@@ -76,7 +76,9 @@ describe('JsonService', () => {
       ),
     ).toBeRejectedWithError('Failed to parse JSON file. Please ensure the file is valid.');
     await expectAsync(
-      firstValueFrom(service.uploadJson(new File(['{}'], 'file.json', { type: 'application/json' }))),
+      firstValueFrom(
+        service.uploadJson(new File(['{}'], 'file.json', { type: 'application/json' })),
+      ),
     ).toBeRejectedWithError('Invalid project data: The file has no valid project.');
   });
 

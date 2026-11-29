@@ -79,9 +79,7 @@ test('moves a question from a section to the top level and keeps it after reopen
 
 for (const hasExistingQuestion of [false, true]) {
   const state = hasExistingQuestion ? 'a non-empty' : 'an empty';
-  test(`blocks moving a top-level question into ${state} locked section`, async ({
-    page,
-  }) => {
+  test(`blocks moving a top-level question into ${state} locked section`, async ({ page }) => {
     const title = `Locked ${state} destination`;
     await startQuestionnaire(page, title);
     const question = await addQuestion(page, 'Single-line Text Field', 'Incoming question');

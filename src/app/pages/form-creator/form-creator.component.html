@@ -2,7 +2,12 @@
   <nz-steps id="progressbar" nzType="navigation" [nzCurrent]="store.currentStep()">
     <nz-step [nzTitle]="'STEPS.FORM_INFO' | translate" (click)="toInfoPage()"></nz-step>
     <nz-step [nzTitle]="'STEPS.COMPONENTS' | translate" (click)="toCompPage()"></nz-step>
-    <nz-step [nzTitle]="'STEPS.' + (store.project()?.type === ProjectType.TEST ? 'ANSWER' : 'RESULTS') | translate" (click)="toAnswPage()"></nz-step>
+    <nz-step
+      [nzTitle]="
+        'STEPS.' + (store.project()?.type === ProjectType.TEST ? 'ANSWER' : 'RESULTS') | translate
+      "
+      (click)="toAnswPage()"
+    ></nz-step>
   </nz-steps>
   <div class="form-container">
     @switch (store.currentStep()) {

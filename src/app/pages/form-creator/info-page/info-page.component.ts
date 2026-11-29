@@ -1,5 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, signal, Signal, WritableSignal, OnDestroy, DestroyRef, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  signal,
+  Signal,
+  WritableSignal,
+  OnDestroy,
+  DestroyRef,
+  inject,
+} from '@angular/core';
 import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -77,7 +87,7 @@ export class InfoPageComponent implements OnInit, OnDestroy {
     private readonly route: ActivatedRoute,
     private readonly router: Router,
     private readonly jsonService: JsonService,
-    public store: FormBuilderStore
+    public store: FormBuilderStore,
   ) {}
 
   ngOnInit(): void {
@@ -90,7 +100,8 @@ export class InfoPageComponent implements OnInit, OnDestroy {
         }
         this.initializeForm();
       } else {
-        const newType = params['type'] === ProjectType.TEST ? ProjectType.TEST : ProjectType.QUESTIONNAIRE;
+        const newType =
+          params['type'] === ProjectType.TEST ? ProjectType.TEST : ProjectType.QUESTIONNAIRE;
         if (!this.store.project()) {
           this.store.initNewProject(newType);
         }
@@ -98,7 +109,7 @@ export class InfoPageComponent implements OnInit, OnDestroy {
           {
             type: newType === ProjectType.TEST,
           },
-          { emitEvent: false }
+          { emitEvent: false },
         );
         this.initializeForm();
       }
@@ -137,7 +148,7 @@ export class InfoPageComponent implements OnInit, OnDestroy {
         haslimit: currentProject.time_checkbox || false,
         limit: currentProject.time_limit || 0,
       },
-      { emitEvent: false }
+      { emitEvent: false },
     );
   }
 
