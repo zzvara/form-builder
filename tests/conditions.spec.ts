@@ -116,14 +116,10 @@ test('removing a variable invalidates a condition that still uses it', async ({
 
   await dialog.locator('nz-tag').filter({ hasText: 'age' }).locator('.ant-tag-close-icon').click();
   await expect(dialog.locator('nz-tag').filter({ hasText: 'age' })).toHaveCount(0);
-  // The editor keeps validating against the removed variable, so the code is still accepted.
-  test.fail(
-    true,
-    'Code that uses a removed variable passes validation and can be saved, although it cannot run.',
-  );
   await expect(dialog.locator('nz-alert')).toHaveText('An error occurred while running the code!', {
     timeout: 3000,
   });
+  await expect(dialog.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
   appErrors.splice(0);
 });
 
@@ -142,11 +138,6 @@ test('a condition can guard a whole section', async ({ page }) => {
   await enableCondition(dialog);
   await enterCode(page, dialog, 'return true;');
   await expect(save).toBeEnabled();
-  // The dialog cannot find a palette-created section by its id, so Save does nothing.
-  test.fail(
-    true,
-    'Save in the Section Settings dialog does nothing: the dialog stays open and no condition is stored.',
-  );
   await save.click();
   await expect(dialog).not.toBeVisible({ timeout: 2000 });
 

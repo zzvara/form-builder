@@ -16,7 +16,7 @@ export class InstanceOfSectionListPipe implements PipeTransform {
       section.type === 'SectionComponent' ||
       section.type === 'RepeatedSectionComponent'
     ) {
-      section.sectionId = section.sectionId ?? section.id;
+      section.sectionId = section.sectionId ?? section.id ?? section.data?.id;
       section.layout = section.layout ?? LayoutEnum.VERTICAL;
       section.sectionInputs = section.sectionInputs ?? [];
       return true;

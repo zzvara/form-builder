@@ -26,25 +26,25 @@ test('changes the rendered theme and preserves the selection after reload', asyn
   const toggle = page.locator('.theme-selector-button');
   const table = page.locator('.ant-table').first();
   await expect(table).toBeVisible();
-  await expect(toggle.getByRole('img', { name: 'moon' })).toBeVisible();
-  const darkBackground = await table.evaluate(
-    (element) => getComputedStyle(element).backgroundColor,
-  );
-  await toggle.click();
   await expect(toggle.getByRole('img', { name: 'sun' })).toBeVisible();
-  await expect(table).not.toHaveCSS('background-color', darkBackground);
   const lightBackground = await table.evaluate(
     (element) => getComputedStyle(element).backgroundColor,
   );
+  await toggle.click();
+  await expect(toggle.getByRole('img', { name: 'moon' })).toBeVisible();
+  await expect(table).not.toHaveCSS('background-color', lightBackground);
+  const darkBackground = await table.evaluate(
+    (element) => getComputedStyle(element).backgroundColor,
+  );
+  await page.reload();
+  await expect(toggle.getByRole('img', { name: 'moon' })).toBeVisible();
+  await expect(table).toHaveCSS('background-color', darkBackground);
+  await toggle.click();
+  await expect(toggle.getByRole('img', { name: 'sun' })).toBeVisible();
+  await expect(table).toHaveCSS('background-color', lightBackground);
   await page.reload();
   await expect(toggle.getByRole('img', { name: 'sun' })).toBeVisible();
   await expect(table).toHaveCSS('background-color', lightBackground);
-  await toggle.click();
-  await expect(toggle.getByRole('img', { name: 'moon' })).toBeVisible();
-  await expect(table).toHaveCSS('background-color', darkBackground);
-  await page.reload();
-  await expect(toggle.getByRole('img', { name: 'moon' })).toBeVisible();
-  await expect(table).toHaveCSS('background-color', darkBackground);
 });
 
 async function startHungarianQuestionnaire(page: Page, title: string) {
@@ -115,7 +115,5 @@ test('the version label is translated in Hungarian', async ({ page }) => {
   await startHungarianQuestionnaire(page, 'Verzió');
   const selector = page.locator('.version-selector');
   await expect(selector).toContainText('1');
-  // The VERSION key is missing from both translation files, so the key itself is displayed.
-  test.fail(true, 'The version selector shows the untranslated key VERSION in Hungarian.');
-  await expect(selector).not.toContainText('VERSION', { timeout: 2000 });
+  await expect(selector).toContainText('Verzió');
 });

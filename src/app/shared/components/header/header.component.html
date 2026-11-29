@@ -109,6 +109,18 @@
               nzSize="large"
               [nzDropdownMenu]="languageMenu"
               nz-dropdown
+              [nzVisible]="languageMenuVisible()"
+              (nzVisibleChange)="languageMenuVisible.set($event)"
+              (keydown.enter)="
+                $event.preventDefault(); languageMenuVisible.set(!languageMenuVisible())
+              "
+              (keydown.space)="
+                $event.preventDefault(); languageMenuVisible.set(!languageMenuVisible())
+              "
+              (keydown.arrowdown)="$event.preventDefault(); languageMenuVisible.set(true)"
+              (keydown.escape)="languageMenuVisible.set(false)"
+              [attr.aria-expanded]="languageMenuVisible()"
+              aria-haspopup="menu"
               class="language-selector-button"
             >
               <span

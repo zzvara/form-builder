@@ -57,4 +57,16 @@ describe('EditNameComponent', () => {
     component.saveName();
     expect(data.customTitle).toBe('wrappedName');
   });
+
+  it('updates the current input after an equal-valued replacement', () => {
+    const replacement = inputFixture('question', { customTitle: 'oldName' });
+    fixture.componentRef.setInput('edit', replacement);
+    fixture.detectChanges();
+
+    component.setEditMode(true);
+    component.form.controls['name'].setValue('newName');
+    component.saveName();
+
+    expect(replacement.customTitle).toBe('newName');
+  });
 });

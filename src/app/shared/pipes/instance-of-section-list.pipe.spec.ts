@@ -17,6 +17,12 @@ describe('InstanceOfSectionListPipe', () => {
     );
   });
 
+  it('uses the nested id for legacy palette-created sections', () => {
+    const section = { type: 'SectionComponent', data: { id: 'nested-id' } };
+    expect(new InstanceOfSectionListPipe().transform(section)).toBeTrue();
+    expect(section).toEqual(jasmine.objectContaining({ sectionId: 'nested-id' }));
+  });
+
   it('rejects absent and non-section values', () => {
     const pipe = new InstanceOfSectionListPipe();
     for (const value of [null, undefined, 3, '', {}, inputFixture()])

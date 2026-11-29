@@ -11,13 +11,8 @@ import {
 } from './helpers/form-builder';
 
 const hint = 'Use the name on your passport';
-const iconMissing =
-  'The preview renders an empty span instead of the info icon, so the tooltip cannot be reached.';
-
 interface TooltipField {
   component: string;
-  /** Set for a known bug that is reproduced in the running app. */
-  bug?: string;
 }
 
 // Text Area, Image Upload, Radio group, and Checkbox group have no tooltip settings.
@@ -25,12 +20,12 @@ const fields: TooltipField[] = [
   { component: 'Single-line Text Field' },
   { component: 'Number Field' },
   { component: 'Date Picker' },
-  { component: 'Range Picker', bug: iconMissing },
-  { component: 'Time Picker', bug: iconMissing },
+  { component: 'Range Picker' },
+  { component: 'Time Picker' },
   { component: 'Dropdown List' },
 ];
 
-for (const { component, bug } of fields) {
+for (const { component } of fields) {
   test(`${component}: shows the configured tooltip on an info icon, keeps it after reopening, and drops it when switched off`, async ({
     page,
   }) => {
@@ -49,8 +44,7 @@ for (const { component, bug } of fields) {
     await expect(save).toBeEnabled();
     await saveSettings(dialog);
 
-    test.fail(bug !== undefined, bug);
-    await expect(icon).toBeVisible({ timeout: bug ? 2000 : undefined });
+    await expect(icon).toBeVisible();
     await icon.hover();
     await expect(tooltip(page)).toHaveText(hint);
 

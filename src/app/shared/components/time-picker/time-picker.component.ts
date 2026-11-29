@@ -8,6 +8,7 @@ import { disabledHours, disabledMinutes, disabledSeconds } from '@helpers/date-h
 import { NzFormControlComponent, NzFormItemComponent } from 'ng-zorro-antd/form';
 import { NzTimePickerModule } from 'ng-zorro-antd/time-picker';
 import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
+import { NzIconModule } from 'ng-zorro-antd/icon';
 
 @Component({
   selector: 'app-time-picker',
@@ -22,6 +23,7 @@ import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
     CommonModule,
     FormsModule,
     NzTooltipModule,
+    NzIconModule,
   ],
 })
 export class TimePickerComponent extends AbstractFieldLikeInputs<

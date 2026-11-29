@@ -1,5 +1,5 @@
 import { expect, test } from './helpers/fixtures';
-import { addSection, startQuestionnaire } from './helpers/form-builder';
+import { addSection, addTextQuestion, startQuestionnaire } from './helpers/form-builder';
 
 test.describe('phone dashboard', () => {
   test.use({ viewport: { width: 390, height: 844 } });
@@ -67,15 +67,12 @@ test.describe('narrow editor', () => {
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(page.getByRole('textbox', { name: 'Search components' })).toBeVisible();
 
-    // Up to 1200px the stacked layout gives the empty list no height, so nothing can be dropped.
-    test.fail(
-      true,
-      'On windows up to 1200px wide the empty form has a zero-height drop area, so the first component cannot be added.',
-    );
     await expect
       .poll(async () => (await page.locator('#sectionDropList').boundingBox())?.height ?? 0, {
         timeout: 2000,
       })
       .toBeGreaterThan(100);
+    const question = await addTextQuestion(page, 'First question');
+    await expect(question).toBeVisible();
   });
 });

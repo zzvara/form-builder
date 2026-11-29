@@ -50,13 +50,12 @@ test('a project can be deleted with the keyboard', async ({ page }) => {
   const row = questionnaireRow(page, title);
   await row.getByRole('button', { name: 'edit', exact: true }).focus();
   await page.keyboard.press('Tab');
+  await expect(row.getByRole('button', { name: 'Delete project' })).toBeFocused();
   await page.keyboard.press('Enter');
-  // The delete icon has no tab stop: focus skips to the next button on the page.
-  test.fail(
-    true,
-    'The delete icon is not keyboard focusable, so projects cannot be deleted without a mouse.',
-  );
   await expect(page.getByText('Delete this project?')).toBeVisible({ timeout: 2000 });
+  await page.getByRole('button', { name: 'OK', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(row).toHaveCount(0);
 });
 
 test('the language menu can be opened with the keyboard', async ({ page }) => {
@@ -65,9 +64,10 @@ test('the language menu can be opened with the keyboard', async ({ page }) => {
   await language.focus();
   await expect(language).toBeFocused();
   await page.keyboard.press('Enter');
-  // The dropdown only listens for hover, so keyboard users cannot change the language.
-  test.fail(true, 'The language dropdown opens on hover only and ignores Enter, Space and arrows.');
   await expect(page.getByRole('menuitem', { name: 'Hungarian', exact: true })).toBeVisible({
     timeout: 2000,
   });
+  await page.getByRole('menuitem', { name: 'Hungarian', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(language).toHaveText('Magyar');
 });

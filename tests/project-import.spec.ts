@@ -54,15 +54,8 @@ for (const rejected of rejectedFiles) {
   }) => {
     await page.goto('/');
     await importProject(page, rejected.file);
-    // The rejection is reported as an uncaught error today; accept visible feedback as well.
-    await expect
-      .poll(
-        async () =>
-          appErrors.length > 0 ||
-          (await page.locator('.ant-message, .ant-notification, .ant-alert').count()) > 0,
-      )
-      .toBe(true);
-    appErrors.splice(0);
+    await expect(page.locator('.ant-message-error')).toContainText('Could not import this file');
+    expect(appErrors).toEqual([]);
     await expect(page).toHaveURL('/');
     await expect(page.locator('#title')).toHaveCount(0);
     await expect(page.locator('app-list-view').first()).toContainText(
@@ -83,16 +76,7 @@ test('importing after visiting the results page fills the new form', async ({ pa
 
   await importProject(page, projectFile('Imported in the same session'));
   await expect(page).toHaveURL(/\/new/);
-  await expect(page.locator('#title')).toBeVisible();
-  // Reaching the results page seems to break later imports: its teardown completes the JSON
-  // service that hands imported files to the info page.
-  test.fail(
-    true,
-    'After the results page was visited, an import opens an empty form instead of the file.',
-  );
-  await expect(page.locator('#title')).toHaveValue('Imported in the same session', {
-    timeout: 2000,
-  });
+  await expect(page.locator('#title')).toHaveValue('Imported in the same session');
 });
 
 test('round-trips sections, repetition, a condition and field settings through an exported file', async ({
@@ -289,11 +273,7 @@ test('an imported description cannot run script on the dashboard', async ({ page
     )
     .toBe(true);
 
-  // The description is stored as imported and rendered through bypassSecurityTrustHtml.
-  test.fail(
-    true,
-    'An imported description keeps its onerror handler and runs it on the dashboard (stored XSS).',
-  );
+  await expect(row.locator('img')).not.toHaveAttribute('onerror');
   expect(await page.evaluate(() => (window as { __scriptRan?: boolean }).__scriptRan)).toBe(
     undefined,
   );

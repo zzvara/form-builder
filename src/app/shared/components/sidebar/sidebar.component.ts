@@ -1,9 +1,17 @@
 import { DragDropModule } from '@angular/cdk/drag-drop';
-import { ChangeDetectionStrategy, Component, Input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Input,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import type { SidebarData } from '@components/sidebar/interfaces/sidebar-data';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzCollapseComponent, NzCollapsePanelComponent } from 'ng-zorro-antd/collapse';
 import { NzInputGroupComponent, NzInputModule } from 'ng-zorro-antd/input';
@@ -31,10 +39,18 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
   ],
 })
 export class SidebarComponent {
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly translate = inject(TranslateService);
   private sidebarItems: SidebarData[] = [];
 
   readonly searchTerm = signal('');
   readonly filteredData = signal<SidebarData[]>([]);
+
+  constructor() {
+    this.translate.onLangChange
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.filterItems());
+  }
 
   @Input()
   set sidebarData(data: SidebarData[]) {
@@ -47,14 +63,16 @@ export class SidebarComponent {
   }
 
   filterItems() {
-    const searchTerm = this.searchTerm();
+    const searchTerm = this.searchTerm().toLocaleLowerCase();
     if (searchTerm) {
       this.filteredData.set(
         this.sidebarItems
           .map((group) => ({
             ...group,
             groupContents: group.groupContents.filter((item) =>
-              item.title.toLowerCase().includes(searchTerm.toLowerCase()),
+              `${item.title} ${this.translate.instant(item.title)}`
+                .toLocaleLowerCase()
+                .includes(searchTerm),
             ),
           }))
           .filter((group) => group.groupContents.length > 0),

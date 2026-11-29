@@ -126,7 +126,14 @@ test('switching a time after noon to 12-hour format preserves the time', async (
   await dialog.locator('input[formcontrolname="timeFormat"]').fill('hh:mm:ss a');
   await dialog.getByRole('checkbox', { name: '12-hour format', exact: true }).check();
   await saveSettings(dialog);
-  test.fail(true, 'Changing the time format clears the existing afternoon value.');
+  const savedSettings = await openSettings(page, holder);
+  await expect(savedSettings.locator('input[formcontrolname="timeFormat"]')).toHaveValue(
+    'hh:mm:ss a',
+  );
+  await expect(
+    savedSettings.getByRole('checkbox', { name: '12-hour format', exact: true }),
+  ).toBeChecked();
+  await saveSettings(savedSettings);
   await expect(preview).toHaveValue('03:30:00 PM');
   await saveProject(page);
   await reopenQuestionnaire(page, 'Afternoon time format');
@@ -162,7 +169,6 @@ test('date limits disable dates outside the inclusive bounds', async ({ page }) 
   await saveProject(page);
   await reopenQuestionnaire(page, 'Bounded dates');
   await expect(preview).toHaveValue(/\.\d{2}\.20$/);
-  test.fail(true, 'Saved date bounds are restored as strings, so opening the calendar throws.');
   await preview.click();
   await expect(calendarDay(page, '21')).toHaveClass(/ant-picker-cell-disabled/);
 });
@@ -225,7 +231,6 @@ test('time limits disable times outside the inclusive bounds', async ({ page }) 
   await saveProject(page);
   await reopenQuestionnaire(page, 'Bounded times');
   await expect(preview).toHaveValue('17:15:20');
-  test.fail(true, 'Saved time bounds are restored as strings, so opening the picker throws.');
   await preview.click();
   await expect(cell(0, '18')).toHaveClass(/ant-picker-time-panel-cell-disabled/);
 });

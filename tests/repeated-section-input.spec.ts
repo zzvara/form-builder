@@ -41,7 +41,7 @@ async function chooseReference(page: Page, section: Locator, name: string) {
 }
 
 async function expectNextToBeBlocked(page: Page) {
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
   await expect(page.getByRole('tab', { name: 'Project Info', exact: true })).toHaveCount(0);
   await expect(page.locator('#sectionDropList')).toBeVisible();
 }

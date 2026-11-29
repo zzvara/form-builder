@@ -20,12 +20,15 @@ function changeSummary(page: Page) {
   return { dialog, added: list('Added Inputs'), removed: list('Removed Inputs') };
 }
 
+function versionEntries(page: Page) {
+  return page.locator('.ant-dropdown:not(.ant-dropdown-hidden) li');
+}
+
 async function openChangeSummary(page: Page, version: number) {
   await page.locator('.version-selector').click();
-  await page
-    .getByRole('menuitem')
-    .filter({ hasText: `VERSION ${version}` })
-    .getByRole('button', { name: 'diff', exact: true })
+  await versionEntries(page)
+    .filter({ hasText: `Version ${version}` })
+    .getByRole('button')
     .click();
 }
 
@@ -37,34 +40,31 @@ test('version selection restores saved question snapshots and respects history b
   await saveProject(page);
   await reopenQuestionnaire(page, 'Versioned questionnaire');
   const selector = page.locator('.version-selector');
-  const originalVersion = (await selector.innerText()).match(/VERSION\s+\d+/)?.[0];
+  const originalVersion = (await selector.innerText()).match(/Version\s+\d+/)?.[0];
   expect(originalVersion).toBeTruthy();
   await holder.locator('input[name="inputQuestion"]').fill('Revised wording');
   await saveProject(page);
   await reopenQuestionnaire(page, 'Versioned questionnaire');
-  const latestVersion = (await selector.innerText()).match(/VERSION\s+\d+/)?.[0];
+  const latestVersion = (await selector.innerText()).match(/Version\s+\d+/)?.[0];
   expect(latestVersion).toBeTruthy();
   expect(latestVersion).not.toBe(originalVersion);
   await expect(page.getByRole('button', { name: 'Next Version', exact: true })).toBeDisabled();
 
   await selector.click();
-  await page
-    .getByRole('menuitem')
+  await versionEntries(page)
     .filter({ has: page.getByText(originalVersion!, { exact: true }) })
     .click();
   await expect(holder.locator('input[name="inputQuestion"]')).toHaveValue('Original wording');
-  await expect(page.getByRole('menuitem')).toHaveCount(0);
+  await expect(versionEntries(page)).toHaveCount(0);
   await selector.click();
-  await page
-    .getByRole('menuitem')
-    .filter({ has: page.getByText('VERSION 1', { exact: true }) })
+  await versionEntries(page)
+    .filter({ has: page.getByText('Version 1', { exact: true }) })
     .click();
   await expect(page.locator('#sectionDropList app-input-holder')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Previous Version', exact: true })).toBeDisabled();
-  await expect(page.getByRole('menuitem')).toHaveCount(0);
+  await expect(versionEntries(page)).toHaveCount(0);
   await selector.click();
-  await page
-    .getByRole('menuitem')
+  await versionEntries(page)
     .filter({ has: page.getByText(latestVersion!, { exact: true }) })
     .click();
   await expect(holder.locator('input[name="inputQuestion"]')).toHaveValue('Revised wording');
@@ -89,20 +89,20 @@ test('version buttons step through saved versions and the summary lists what cha
   const selector = page.locator('.version-selector');
   const previous = page.getByRole('button', { name: 'Previous Version', exact: true });
   const next = page.getByRole('button', { name: 'Next Version', exact: true });
-  await expect(selector).toContainText('VERSION 3');
+  await expect(selector).toContainText('Version 3');
   await expect(next).toBeDisabled();
   await previous.click();
-  await expect(selector).toContainText('VERSION 2');
+  await expect(selector).toContainText('Version 2');
   await expect(original.locator('input[name="inputQuestion"]')).toHaveValue('Original question');
   await expect(replacement).toHaveCount(0);
   await expect(next).toBeEnabled();
   await previous.click();
-  await expect(selector).toContainText('VERSION 1');
+  await expect(selector).toContainText('Version 1');
   await expect(page.locator('#sectionDropList app-input-holder')).toHaveCount(0);
   await expect(previous).toBeDisabled();
   await next.click();
   await next.click();
-  await expect(selector).toContainText('VERSION 3');
+  await expect(selector).toContainText('Version 3');
   await expect(replacement.locator('input[name="inputQuestion"]')).toHaveValue(
     'Replacement question',
   );
@@ -110,11 +110,10 @@ test('version buttons step through saved versions and the summary lists what cha
 
   await selector.click();
   const diffButton = (version: number) =>
-    page
-      .getByRole('menuitem')
-      .filter({ hasText: `VERSION ${version}` })
-      .getByRole('button', { name: 'diff', exact: true });
-  await expect(page.getByRole('menuitem')).toHaveCount(3);
+    versionEntries(page)
+      .filter({ hasText: `Version ${version}` })
+      .getByRole('button');
+  await expect(versionEntries(page)).toHaveCount(3);
   await expect(diffButton(1)).toHaveCount(0);
   await expect(diffButton(2)).toHaveCount(1);
   await diffButton(3).click();
@@ -133,7 +132,5 @@ test('the change summary names added inputs in plain language', async ({ page })
   await openChangeSummary(page, 2);
   const { added } = changeSummary(page);
   await expect(added).toHaveCount(1);
-  // The template prints the component's translation key instead of its translated label.
-  test.fail(true, 'The change summary shows COMPONENTS.NUMBER_FIELD.TITLE instead of a label.');
-  await expect(added).not.toHaveText(/^\s*[A-Z][A-Z0-9_]*(\.[A-Z0-9_]+)+\s*$/, { timeout: 2000 });
+  await expect(added).toHaveText('Number Field');
 });

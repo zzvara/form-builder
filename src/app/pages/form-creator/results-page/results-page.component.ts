@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject } from '@angular/core';
-import { Project, ProjectVersion } from '@interfaces/project';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import type { Project } from '@interfaces/project';
 import { JsonService } from '@services/json.service';
 import { ProjectService } from '@services/project.service';
 import type { ColumnItem } from '@app/shared/interfaces/column-item.model';
@@ -49,7 +49,13 @@ import { NzPopoverModule } from 'ng-zorro-antd/popover';
     NzPopoverModule,
   ],
 })
-export class ResultsPageComponent implements OnDestroy {
+export class ResultsPageComponent {
+  private readonly projectService = inject<ProjectService<Project>>(ProjectService);
+  private readonly jsonService = inject(JsonService);
+  private readonly statisticsService = inject(StatisticsService);
+  private readonly translate = inject(TranslateService);
+  private readonly router = inject(Router);
+  public readonly store = inject(FormBuilderStore);
   public readonly project = this.store.project;
 
   public readonly projectHistory = computed(() => {
@@ -100,15 +106,6 @@ export class ResultsPageComponent implements OnDestroy {
   CodeEditorMode = CodeEditorMode;
   CodeEditorType = CodeEditorType;
 
-  constructor(
-    private readonly projectService: ProjectService<Project>,
-    private readonly jsonService: JsonService,
-    private readonly statisticsService: StatisticsService,
-    private readonly translate: TranslateService,
-    private readonly router: Router,
-    public readonly store: FormBuilderStore
-  ) {}
-
   nextPage() {
     this.router.navigate(['/']);
   }
@@ -125,9 +122,5 @@ export class ResultsPageComponent implements OnDestroy {
     if (proj) {
       this.jsonService.saveProjectToJson(proj);
     }
-  }
-
-  ngOnDestroy(): void {
-    this.jsonService.clearJsonData();
   }
 }

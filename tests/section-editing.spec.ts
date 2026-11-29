@@ -11,7 +11,7 @@ import {
   startQuestionnaire,
 } from './helpers/form-builder';
 
-test('moves a question between sections unless its section is locked for reordering', async ({
+test('blocks moving questions out of a locked section, then allows it when unlocked', async ({
   page,
 }) => {
   const title = 'Moving questions';
@@ -79,7 +79,7 @@ test('moves a question from a section to the top level and keeps it after reopen
 
 for (const hasExistingQuestion of [false, true]) {
   const state = hasExistingQuestion ? 'a non-empty' : 'an empty';
-  test(`characterizes moving a top-level question into ${state} locked section`, async ({
+  test(`blocks moving a top-level question into ${state} locked section`, async ({
     page,
   }) => {
     const title = `Locked ${state} destination`;
@@ -96,15 +96,36 @@ for (const hasExistingQuestion of [false, true]) {
     await expect(section.locator('app-input-holder')).toHaveCount(hasExistingQuestion ? 1 : 0);
 
     await moveQuestionToSection(page, question, section);
-    await expect(section.locator('app-input-holder')).toHaveCount(hasExistingQuestion ? 2 : 1);
+    await expect(section.locator('app-input-holder')).toHaveCount(hasExistingQuestion ? 1 : 0);
     await expect(question.locator('input[name="inputQuestion"]')).toHaveValue('Incoming question');
-    await expect(page.locator('#sectionDropList > app-input-holder')).toHaveCount(0);
+    await expect(page.locator('#sectionDropList > app-input-holder')).toHaveCount(1);
 
     await saveProject(page);
     await reopenQuestionnaire(page, title);
-    await expect(section.locator('app-input-holder')).toHaveCount(hasExistingQuestion ? 2 : 1);
+    await expect(section.locator('app-input-holder')).toHaveCount(hasExistingQuestion ? 1 : 0);
     await expect(lock).toHaveClass(/ant-switch-checked/);
-    await expect(page.locator('#sectionDropList > app-input-holder')).toHaveCount(0);
+    await expect(page.locator('#sectionDropList > app-input-holder')).toHaveCount(1);
     await expect(question.locator('input[name="inputQuestion"]')).toHaveValue('Incoming question');
   });
 }
+
+test('blocks moving a question from a locked section to the top level', async ({ page }) => {
+  await startQuestionnaire(page, 'Locked source section');
+  const anchor = await addQuestion(page, 'Single-line Text Field', 'Top-level anchor');
+  const section = await addSection(page, 'Section');
+  const question = await addQuestion(
+    page,
+    'Single-line Text Field',
+    'Locked question',
+    sectionBody(section),
+  );
+  const lock = section.locator('.section-actions nz-switch button');
+  await lock.click();
+  await expect(lock).toHaveClass(/ant-switch-checked/);
+
+  await moveQuestionToTopLevel(page, question, anchor);
+
+  await expect(section.locator('app-input-holder')).toHaveCount(1);
+  await expect(page.locator('#sectionDropList > app-input-holder')).toHaveCount(1);
+  await expect(question.locator('input[name="inputQuestion"]')).toHaveValue('Locked question');
+});

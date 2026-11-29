@@ -9,6 +9,10 @@ interface ProjectData {
   type?: string;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -24,6 +28,20 @@ export class JsonService {
    */
   private validateProject(project: Project): boolean {
     return Boolean(project && project.id !== undefined && project.id !== null);
+  }
+
+  private isProjectData(value: unknown): value is ProjectData {
+    if (!isRecord(value) || !isRecord(value['project'])) {
+      return false;
+    }
+
+    const project = value['project'];
+    return (
+      typeof project['id'] === 'string' &&
+      typeof project['title'] === 'string' &&
+      typeof project['description'] === 'string' &&
+      (project['editList'] === undefined || Array.isArray(project['editList']))
+    );
   }
 
   /**
@@ -115,30 +133,39 @@ export class JsonService {
 
       const reader = new FileReader();
       reader.onload = (event: ProgressEvent<FileReader>) => {
-        try {
-          const target = event.target;
-          if (!target || typeof target.result !== 'string') {
-            throw new Error('No file content found');
-          }
-
-          const json = JSON.parse(target.result) as ProjectData;
-
-          if (!json.project) {
-            throw new Error('Invalid project data: No project found');
-          }
-
-          // Clear the ID to ensure a new one is generated when the project is saved
-          json.project.id = '';
-
-          // Update modification date
-          // json.project.created = new Date().toISOString().split('T')[0];
-          json.project.modified = new Date().toISOString().split('T')[0];
-
-          observer.next(json);
-          observer.complete();
-        } catch {
-          observer.error(new Error('Failed to parse JSON file. Please ensure the file is valid.'));
+        const target = event.target;
+        if (!target || typeof target.result !== 'string') {
+          observer.error(
+            new Error('Failed to parse JSON file. Please ensure the file is valid.'),
+          );
+          return;
         }
+
+        let json: unknown;
+        try {
+          json = JSON.parse(target.result);
+        } catch {
+          observer.error(
+            new Error('Failed to parse JSON file. Please ensure the file is valid.'),
+          );
+          return;
+        }
+
+        if (!this.isProjectData(json)) {
+          observer.error(new Error('Invalid project data: The file has no valid project.'));
+          return;
+        }
+
+        const data = json;
+        // Clear the ID to ensure a new one is generated when the project is saved
+        data.project.id = '';
+
+        // Update modification date
+        data.project.modified = new Date().toISOString().split('T')[0];
+        data.type = data.type ?? data.project.type;
+
+        observer.next(data);
+        observer.complete();
       };
       reader.onerror = () => observer.error(new Error('Failed to read file'));
       reader.readAsText(file);

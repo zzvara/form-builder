@@ -1,8 +1,15 @@
-import { Injectable, signal, Signal } from '@angular/core';
-import { Project, ProjectVersion } from '@interfaces/project';
+import { Injectable, signal } from '@angular/core';
+import type { Signal } from '@angular/core';
+import type { Project, ProjectVersion } from '@interfaces/project';
 import type { Observable } from 'rxjs';
 import { BehaviorSubject } from 'rxjs';
 import { v4 as uuidv4 } from 'uuid';
+
+const dateValueKeys = new Set(['minDateValue', 'maxDateValue', 'minTimeValue', 'maxTimeValue']);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
 
 @Injectable({
   providedIn: 'root',
@@ -30,13 +37,37 @@ export class ProjectService<T extends Project> {
     const savedData = localStorage.getItem(this.storageKey);
     if (savedData) {
       const parsedData = JSON.parse(savedData) as T[];
+      parsedData.forEach((project) => this.restoreDateValues(project));
       this._items.set(parsedData);
-      this.publishProjects(parsedData);
+      this.publishProjects();
     }
   }
 
-  private publishProjects(projects: T[] = this._items()): void {
-    this.projects$.next([...projects]);
+  private restoreDateValues(value: unknown): void {
+    if (Array.isArray(value)) {
+      value.forEach((item) => this.restoreDateValues(item));
+      return;
+    }
+
+    if (!isRecord(value)) {
+      return;
+    }
+
+    for (const [key, child] of Object.entries(value)) {
+      if (dateValueKeys.has(key) && typeof child === 'string') {
+        const date = new Date(child);
+        if (!Number.isNaN(date.getTime())) {
+          value[key] = date;
+        }
+      } else {
+        this.restoreDateValues(child);
+      }
+    }
+  }
+
+  private publishProjects(): void {
+    const projects = [...this._items()];
+    this.projects$.next(projects);
   }
 
   /**
@@ -59,6 +90,7 @@ export class ProjectService<T extends Project> {
    * @returns {void}
    */
   add(data: T): void {
+    this.restoreDateValues(data);
     data.id = this.generateNextId();
     const now = new Date().toISOString();
     data.created = now.split('T')[0];
@@ -112,6 +144,7 @@ export class ProjectService<T extends Project> {
   getProjectHistory(projectId: string): ProjectVersion<T>[] {
     const key = `${this.storageKey}-history-${projectId}`;
     let history = JSON.parse(localStorage.getItem(key) ?? '[]') as ProjectVersion<T>[];
+    history.forEach((version) => this.restoreDateValues(version.project));
 
     // ha még nincs bejegyzés, generálunk egyet
     if (history.length === 0) {
@@ -190,8 +223,8 @@ export class ProjectService<T extends Project> {
    * @returns {boolean} True if the project is successfully updated, false otherwise.
    */
   update(id: string, data: T): boolean {
+    this.restoreDateValues(data);
     let isUpdated = false;
-
     this._items.update((items) => {
       const newItems = [...items];
       const index = newItems.findIndex((item) => item.id === id);
@@ -205,7 +238,7 @@ export class ProjectService<T extends Project> {
         // Check if the new data is the same as the latest version in history
         const latestVersion = projectHistory[projectHistory.length - 1]?.project;
         if (latestVersion && JSON.stringify(latestVersion) === JSON.stringify(data)) {
-          return items; // Ha nincs változás, visszatérünk az eredeti listával
+          return items;
         }
 
         data.modified = new Date().toISOString().split('T')[0];

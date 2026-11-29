@@ -8,6 +8,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { NzDatePickerModule, NzRangePickerComponent } from 'ng-zorro-antd/date-picker';
 import { NzFormControlComponent, NzFormItemComponent } from 'ng-zorro-antd/form';
 import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
+import { NzIconModule } from 'ng-zorro-antd/icon';
 
 @Component({
   selector: 'app-range-picker',
@@ -22,6 +23,7 @@ import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
     NzFormControlComponent,
     NzRangePickerComponent,
     NzTooltipModule,
+    NzIconModule,
     TranslatePipe,
     NzDatePickerModule,
   ],

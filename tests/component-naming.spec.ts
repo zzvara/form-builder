@@ -82,11 +82,6 @@ test('rejects a name that is already used by a question inside a section', async
   const title = second.locator('app-edit-name');
   await title.getByRole('img', { name: 'edit', exact: true }).click();
   await title.getByRole('textbox').fill('duplicate');
-  // Only names of top-level components are compared, so the clash inside the section is missed.
-  test.fail(
-    true,
-    'Name uniqueness ignores questions inside sections, so duplicate variable names are accepted.',
-  );
   await expect(title.getByRole('img', { name: 'exclamation-circle' })).toBeVisible({
     timeout: 2000,
   });

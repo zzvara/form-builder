@@ -62,14 +62,14 @@ export class EditNameComponent implements OnChanges {
       this.isEditName()
     ) {
       this.updateNameFieldValidators(this.names);
-    } else if (
-      changes['edit'] &&
-      JSON.stringify(changes['edit'].currentValue) !== JSON.stringify(changes['edit'].previousValue)
-    ) {
+    }
+    if (changes['edit']) {
       if ('id' in this.edit) {
         this.editList = this.edit;
+        this.editFormInput = undefined;
       } else if ('title' in this.edit) {
         this.editFormInput = this.edit;
+        this.editList = undefined;
       }
     }
   }

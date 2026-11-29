@@ -24,7 +24,7 @@ test('steps cannot be skipped until the title and at least one question are vali
   await expect(page).toHaveURL(/id=/);
 
   await steps.getByText('Results', { exact: true }).click();
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
   await expect(results).toHaveCount(0);
   await expect(page.locator('#sectionDropList')).toBeVisible();
 
@@ -35,6 +35,12 @@ test('steps cannot be skipped until the title and at least one question are vali
   await steps.getByText('Form Info', { exact: true }).click();
   await expect(page.locator('#title')).toHaveValue('Guarded steps');
   await steps.getByText('Components', { exact: true }).click();
+  await expect(page.locator('#sectionDropList input[name="inputQuestion"]')).toHaveValue(
+    'Guarded question',
+  );
+  await page.reload();
+  await expect(page.locator('#title')).toHaveValue('Guarded steps');
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(page.locator('#sectionDropList input[name="inputQuestion"]')).toHaveValue(
     'Guarded question',
   );
@@ -81,7 +87,5 @@ test('the last step is renamed as soon as the type switch is toggled', async ({ 
   await expect(steps).toContainText('Results');
   await page.locator('#switch button').click();
   await expect(page.locator('#switch button')).toHaveText('Test');
-  // The template listens for a change event that the switch never emits.
-  test.fail(true, 'The step label only follows the type switch after the form is submitted.');
   await expect(steps).toContainText('Answers', { timeout: 2000 });
 });

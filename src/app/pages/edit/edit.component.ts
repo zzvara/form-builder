@@ -1,22 +1,32 @@
 import type { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import { DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, HostListener, Input, OnInit, QueryList, ViewChildren, signal, Signal, WritableSignal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  HostListener,
+  inject,
+  Input,
+  untracked,
+  ViewChildren,
+  signal,
+} from '@angular/core';
+import type { OnInit, QueryList, Signal, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { InputHolderComponent } from '@components/input-holder/input-holder.component';
-import { FormInputData } from '@interfaces/form-input-data';
-import { InlineEdit } from '@interfaces/inline-edit';
-import { InputData } from '@interfaces/input-data';
+import type { FormInputData } from '@interfaces/form-input-data';
+import type { InlineEdit } from '@interfaces/inline-edit';
+import type { InputData } from '@interfaces/input-data';
 import { FormBuilderStore } from '@app/core/form-builder.store';
 import { getSideBarData } from '@pages/edit/config/edit-data-config';
 import type { EditList } from '@pages/edit/interfaces/edit-list';
 import { LayoutEnum } from '@pages/edit/interfaces/layout-enum';
-import { RepeatedSectionList, SectionList } from '@pages/edit/interfaces/section-list';
-import { cloneDeep } from 'lodash-es';
+import type { RepeatedSectionList, SectionList } from '@pages/edit/interfaces/section-list';
+import { cloneDeep, isEqual } from 'lodash-es';
 import { v4 as uuidv4 } from 'uuid';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { UndoRedoEnum } from '@app/shared/interfaces/undo-redo-type.enum';
 import { InstanceOfSectionListPipe } from '@app/shared/pipes/instance-of-section-list.pipe';
 import { InstanceOfFormInputDataPipe } from '@app/shared/pipes/instance-of-form-input-data.pipe';
 import { NzContentComponent, NzLayoutComponent, NzSiderComponent } from 'ng-zorro-antd/layout';
@@ -37,7 +47,7 @@ import { NzPopoverModule } from 'ng-zorro-antd/popover';
 import { ComponentService } from '@app/shared/services/component.service';
 import { ModalService } from '@app/shared/services/modal.service';
 import { NzTooltipDirective } from 'ng-zorro-antd/tooltip';
-import { SidebarData } from '@components/sidebar/interfaces/sidebar-data';
+import type { SidebarData } from '@components/sidebar/interfaces/sidebar-data';
 
 @Component({
   selector: 'app-edit',
@@ -76,6 +86,13 @@ import { SidebarData } from '@components/sidebar/interfaces/sidebar-data';
   ],
 })
 export class EditComponent implements OnInit {
+  private readonly modalService = inject(ModalService);
+  private readonly store = inject(FormBuilderStore);
+  private readonly componentService = inject(ComponentService);
+  private readonly translate = inject<TranslateService>(TranslateService);
+  private readonly instanceOfSectionListPipe = inject(InstanceOfSectionListPipe);
+  private readonly instanceOfFormInputDataPipe = inject(InstanceOfFormInputDataPipe);
+
   @Input() inlineEdit!: InlineEdit;
 
   @ViewChildren(InputHolderComponent) inputComponents!: QueryList<InputHolderComponent>;
@@ -93,29 +110,30 @@ export class EditComponent implements OnInit {
   public readonly isMobileView: Signal<boolean> = this._isMobileView.asReadonly();
 
   private readonly _repeatedSettingsDrawerVisible: WritableSignal<boolean> = signal(false);
-  public readonly repeatedSettingsDrawerVisible: Signal<boolean> = this._repeatedSettingsDrawerVisible.asReadonly();
+  public readonly repeatedSettingsDrawerVisible: Signal<boolean> =
+    this._repeatedSettingsDrawerVisible.asReadonly();
 
-  private readonly _activeRepeatedSection: WritableSignal<RepeatedSectionList | null> = signal(null);
-  public readonly activeRepeatedSection: Signal<RepeatedSectionList | null> = this._activeRepeatedSection.asReadonly();
+  private readonly _activeRepeatedSection: WritableSignal<RepeatedSectionList | null> =
+    signal(null);
+  public readonly activeRepeatedSection: Signal<RepeatedSectionList | null> =
+    this._activeRepeatedSection.asReadonly();
 
   LayoutEnum = LayoutEnum;
 
-  constructor(
-    private modalService: ModalService,
-    private store: FormBuilderStore,
-    private componentService: ComponentService,
-    private translate: TranslateService,
-    private instanceOfSectionListPipe: InstanceOfSectionListPipe,
-    private instanceOfFormInputDataPipe: InstanceOfFormInputDataPipe
-  ) {
+  constructor() {
     let previousRestoration = this.store.historyRestored();
     effect(() => {
       const project = this.store.project();
       const restoration = this.store.historyRestored();
       if (!project) return;
 
-      this.syncProjectToEditor(project.editList ?? []);
-      this.store.isComponentsFormValid.set(project.isComponentsValid ?? false);
+      untracked(() => {
+        const editList = project.editList ?? [];
+        if (!isEqual(this._editList(), editList)) {
+          this.syncProjectToEditor(editList);
+        }
+        this.store.isComponentsFormValid.set(project.isComponentsValid ?? false);
+      });
 
       if (restoration !== previousRestoration) {
         previousRestoration = restoration;
@@ -138,7 +156,18 @@ export class EditComponent implements OnInit {
   }
 
   getSectionIds: () => string[] = () =>
-    this._editList().filter((edit) => this.instanceOfSectionListPipe.transform(edit.data)).map((sect) => sect.id);
+    this._editList()
+      .filter((edit) => this.instanceOfSectionListPipe.transform(edit.data))
+      .map((sect) => sect.id);
+
+  private isLockedSection(sectionId: string): boolean {
+    return this._editList().some(
+      (edit) =>
+        this.instanceOfSectionListPipe.transform(edit.data) &&
+        (edit.id === sectionId || edit.data.sectionId === sectionId) &&
+        edit.data.reorderEnabled,
+    );
+  }
 
   getAllFormInputs: () => FormInputData[] = () => {
     return this._editList().flatMap((edit) => {
@@ -149,8 +178,15 @@ export class EditComponent implements OnInit {
     });
   };
 
-  sectionDropListEnterPredicate: (item: CdkDrag, list: CdkDropList<FormInputData[]>) => boolean = (item, _list) =>
-    item.data && (this.instanceOfFormInputDataPipe.transform(item.data) || this.instanceOfFormInputDataPipe.transform(item.data.data));
+  sectionDropListEnterPredicate: (item: CdkDrag, list: CdkDropList<FormInputData[]>) => boolean = (
+    item,
+    list,
+  ) =>
+    item.data &&
+    !this.isLockedSection(item.dropContainer?.id ?? '') &&
+    !this.isLockedSection(list.id) &&
+    (this.instanceOfFormInputDataPipe.transform(item.data) ||
+      this.instanceOfFormInputDataPipe.transform(item.data.data));
 
   saveForm(): void {
     this.pushToStore();
@@ -218,20 +254,28 @@ export class EditComponent implements OnInit {
     }
   }
 
-  undoRedo(undoRedoEvent: UndoRedoEnum): void {
-    if (undoRedoEvent === UndoRedoEnum.UNDO) {
-      this.store.undoEdit();
-    } else {
-      this.store.redoEdit();
+  dropIntoEdit(
+    event: CdkDragDrop<EditList[], EditList[] | FormInputData[], EditList | FormInputData>,
+  ): void {
+    if (
+      this.isLockedSection(event.previousContainer.id) ||
+      this.isLockedSection(event.container.id)
+    ) {
+      return;
     }
-  }
 
-  dropIntoEdit(event: CdkDragDrop<EditList[], EditList[] | FormInputData[], EditList | FormInputData>): void {
+    // Check if the item was moved within the same container
     if (event.previousContainer === event.container) {
       moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
-    } else if (this.instanceOfFormInputDataPipe.transform(event.item.data) && !event.item.data.data?.id) {
+    } else if (
+      this.instanceOfFormInputDataPipe.transform(event.item.data) &&
+      !event.item.data.data?.id
+    ) {
       const droppedInput: FormInputData = event.item.data as FormInputData;
-      if (droppedInput.title === 'SECTION') {
+      if (
+        droppedInput.type === 'SectionComponent' ||
+        droppedInput.type === 'RepeatedSectionComponent'
+      ) {
         const newSectionId = uuidv4();
         const newSectionEdit: EditList = {
           id: newSectionId,
@@ -240,7 +284,7 @@ export class EditComponent implements OnInit {
             layout: LayoutEnum.VERTICAL,
             reorderEnabled: false,
             sectionInputs: [],
-            type: droppedInput.type as any,
+            type: droppedInput.type,
             data: {
               id: newSectionId,
               sectionId: newSectionId,
@@ -302,14 +346,23 @@ export class EditComponent implements OnInit {
       event.previousContainer.data.splice(event.previousIndex, 1);
     }
 
-    this._editList.update(list => [...list]);
+    this._editList.update((list) => [...list]);
     this.updateRepeated();
     this.store.saveEditHistory(this._editList());
     this.componentService.component$.next(this._editList());
     this.pushToStore();
   }
 
-  dropIntoSection(event: CdkDragDrop<FormInputData[], EditList[] | FormInputData[], EditList | FormInputData>): void {
+  dropIntoSection(
+    event: CdkDragDrop<FormInputData[], EditList[] | FormInputData[], EditList | FormInputData>,
+  ): void {
+    if (
+      this.isLockedSection(event.previousContainer.id) ||
+      this.isLockedSection(event.container.id)
+    ) {
+      return;
+    }
+
     const eventData: CdkDragDrop<FormInputData[]> = event as CdkDragDrop<FormInputData[]>;
     const draggable: CdkDrag = eventData.item;
     const data: EditList = draggable.data as EditList;
@@ -317,7 +370,10 @@ export class EditComponent implements OnInit {
 
     if (event.previousContainer === event.container) {
       moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
-    } else if (this.getSectionIds().includes(event.container.id) && this.getSectionIds().includes(event.previousContainer.id)) {
+    } else if (
+      this.getSectionIds().includes(event.container.id) &&
+      this.getSectionIds().includes(event.previousContainer.id)
+    ) {
       const sectionList = data.data as SectionList;
       sectionList.sectionId = event.container.id;
       event.container.data.splice(event.currentIndex, 0, draggable.data as FormInputData);
@@ -344,7 +400,7 @@ export class EditComponent implements OnInit {
       event.previousContainer.data.splice(event.previousIndex, 1);
     }
 
-    this._editList.update(list => [...list]);
+    this._editList.update((list) => [...list]);
     this.updateRepeated();
     this.store.saveEditHistory(this._editList());
     this.componentService.component$.next(this._editList());
@@ -363,7 +419,7 @@ export class EditComponent implements OnInit {
   }
 
   removeEditComponent(edit: EditList): void {
-    this._editList.update(list => list.filter((e) => e.id !== edit.id));
+    this._editList.update((list) => list.filter((e) => e.id !== edit.id));
     this._names.set(this.getCustomTitles());
     this.updateRepeated();
     this.store.saveEditHistory(this._editList());
@@ -373,7 +429,8 @@ export class EditComponent implements OnInit {
 
   removeSectionComponent(sect: SectionList, componentId: string): void {
     sect.sectionInputs = sect.sectionInputs.filter((input) => input.data!.id !== componentId);
-    this._editList.update(list => [...list]);
+    this._editList.update((list) => [...list]);
+    this._names.set(this.getCustomTitles());
     this.updateRepeated();
     this.store.saveEditHistory(this._editList());
     this.componentService.component$.next(this._editList());
@@ -382,7 +439,12 @@ export class EditComponent implements OnInit {
 
   getSectionInputStyle(sect: SectionList): Record<string, string> {
     let width: number;
-    if (sect.sectionInputs.some((edit) => this.instanceOfSectionListPipe.transform(edit.data as any)) || sect.layout === LayoutEnum.VERTICAL) {
+    if (
+      sect.sectionInputs.some((edit) =>
+        this.instanceOfSectionListPipe.transform(edit.data as any),
+      ) ||
+      sect.layout === LayoutEnum.VERTICAL
+    ) {
       width = 100;
     } else {
       width = 100 / sect.sectionInputs.length - 1;
@@ -393,7 +455,14 @@ export class EditComponent implements OnInit {
   }
 
   sectionEdit(sectionData: SectionList): void {
-    this.modalService.openSectionModal(sectionData);
+    this.modalService.openSectionModal(sectionData).afterClose.subscribe((saved: boolean) => {
+      if (saved) {
+        this._editList.update((list) => [...list]);
+        this.store.saveEditHistory(this._editList());
+        this.componentService.component$.next(this._editList());
+        this.pushToStore();
+      }
+    });
   }
 
   sectionLayoutChange(sect: SectionList): void {
@@ -402,7 +471,7 @@ export class EditComponent implements OnInit {
     } else {
       sect.layout = LayoutEnum.VERTICAL;
     }
-    this._editList.update(list => [...list]);
+    this._editList.update((list) => [...list]);
     this.store.saveEditHistory(this._editList());
     this.componentService.component$.next(this._editList());
     this.pushToStore();
@@ -425,6 +494,12 @@ export class EditComponent implements OnInit {
     if (visible) {
       this.openRepeatedSettings(section);
     }
+  }
+
+  onRepeatedSettingsChange(): void {
+    this.store.saveEditHistory(this._editList());
+    this.componentService.component$.next(this._editList());
+    this.pushToStore();
   }
 
   getRepeatedSettingsSummary(section: RepeatedSectionList): string {
@@ -461,8 +536,14 @@ export class EditComponent implements OnInit {
 
   isFormInvalid(): boolean {
     this.updateRepeated();
-    const hasRepeatedValidationError = this._editList().some((edit) => this.hasRepeatedSettingsErrorForEdit(edit));
-    return this.getAllFormInputs().length === 0 || this.inputComponents.some((inp) => !inp.isValid()) || hasRepeatedValidationError;
+    const hasRepeatedValidationError = this._editList().some((edit) =>
+      this.hasRepeatedSettingsErrorForEdit(edit),
+    );
+    return (
+      this.getAllFormInputs().length === 0 ||
+      this.inputComponents.some((inp) => !inp.isValid()) ||
+      hasRepeatedValidationError
+    );
   }
 
   isComponentInvalid(edit: EditList): boolean {
@@ -485,7 +566,7 @@ export class EditComponent implements OnInit {
     return (!val || val.trim().length === 0) && !input.data.draft;
   }
 
-  onValueChanged<D extends InputData<T>, T>(event: D): void {
+  onValueChanged<D extends InputData<T>, T>(_event: D): void {
     this.store.saveEditHistory(this._editList());
     this.componentService.component$.next(this._editList());
     this.pushToStore();
@@ -505,6 +586,7 @@ export class EditComponent implements OnInit {
     this._names.set(this.getCustomTitles());
     this.updateRepeated();
     this.store.saveEditHistory(this._editList());
+    this.componentService.component$.next(this._editList());
     this.pushToStore();
   }
 
@@ -521,9 +603,12 @@ export class EditComponent implements OnInit {
   }
 
   private getCustomTitles(): string[] {
-    return this._editList()
-      .filter((e) => e.data.customTitle)
-      .map((e) => e.data.customTitle as string);
+    return this._editList().flatMap(({ data }) => {
+      const items = this.instanceOfSectionListPipe.transform(data)
+        ? [data, ...data.sectionInputs]
+        : [data];
+      return items.flatMap((item) => (item.customTitle ? [item.customTitle] : []));
+    });
   }
 
   returnChildren(sect: SectionList): { title: string; id: string }[] {
@@ -539,7 +624,10 @@ export class EditComponent implements OnInit {
   }
 
   private isReferencable(input: FormInputData): input is FormInputData & { customTitle: string } {
-    return (input.type === 'CheckboxGroupComponent' || input.type === 'NumberInputComponent') && !!input.customTitle;
+    return (
+      (input.type === 'CheckboxGroupComponent' || input.type === 'NumberInputComponent') &&
+      !!input.customTitle
+    );
   }
 
   private getReferencables(id: string): string[] {
@@ -558,7 +646,9 @@ export class EditComponent implements OnInit {
           .map((item) => item.customTitle as string);
       }
 
-      return this.isReferencable(input.data as FormInputData) && input.data.customTitle ? [input.data.customTitle] : [];
+      return this.isReferencable(input.data as FormInputData) && input.data.customTitle
+        ? [input.data.customTitle]
+        : [];
     });
   }
 
@@ -571,7 +661,7 @@ export class EditComponent implements OnInit {
         repeatedSection.referencableInputs = this.getReferencables(item.id);
       });
 
-    this._editList.update(list => [...list]);
+    this._editList.update((list) => [...list]);
   }
 
   private updateViewMode(): void {

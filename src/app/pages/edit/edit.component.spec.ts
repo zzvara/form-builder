@@ -1,12 +1,13 @@
 import { appConfig } from '@app/app.config';
+import { FormBuilderStore } from '@app/core/form-builder.store';
+import { inputFixture, mockStorage, projectFixture, sectionFixture } from '@app/testing/fixtures';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { FormBuilderStore } from '@app/core/form-builder.store';
-import { EditComponent } from '@pages/edit/edit.component';
-import { inputFixture, mockStorage, projectFixture, sectionFixture } from '@app/testing/fixtures';
-import type { EditList } from './interfaces/edit-list';
-import { UndoRedoEnum } from '@interfaces/undo-redo-type.enum';
+import type { CdkDrag, CdkDropList } from '@angular/cdk/drag-drop';
+import type { FormInputData } from '@interfaces/form-input-data';
 import { ComponentService } from '@services/component.service';
+import { EditComponent } from '@pages/edit/edit.component';
+import type { EditList } from './interfaces/edit-list';
 
 describe('EditComponent', () => {
   let component: EditComponent;
@@ -66,14 +67,56 @@ describe('EditComponent', () => {
     expect(component.getAllFormInputs()).toEqual([]);
   });
 
-  it('forwards undo and redo actions to the shared store', () => {
-    const undo = spyOn(store, 'undoEdit');
-    const redo = spyOn(store, 'redoEdit');
+  it('tracks names inside sections and releases them when their questions are removed', () => {
+    const section = sectionFixture('section', [
+      inputFixture('nested', { customTitle: 'nestedName' }),
+    ]);
+    section.customTitle = 'sectionName';
+    store.project.set(projectFixture({ editList: [{ id: 'section', data: section }] }));
+    fixture.detectChanges();
 
-    component.undoRedo(UndoRedoEnum.UNDO);
-    component.undoRedo(UndoRedoEnum.REDO);
+    expect(component.names()).toEqual(['sectionName', 'nestedName']);
+    component.removeSectionComponent(component.editList()[0].data as typeof section, 'nested');
+    expect(component.names()).toEqual(['sectionName']);
+  });
 
-    expect(undo).toHaveBeenCalledTimes(1);
-    expect(redo).toHaveBeenCalledTimes(1);
+  it('keeps editor references when its own updates are reflected by the store', () => {
+    store.project.set(projectFixture({ editList: [{ id: 'input', data: inputFixture('input') }] }));
+    fixture.detectChanges();
+    const entry = component.editList()[0];
+
+    component.pushToStore();
+    fixture.detectChanges();
+
+    expect(component.editList()[0]).toBe(entry);
+    entry.data.customTitle = 'newName';
+    component.updateName();
+    fixture.detectChanges();
+    expect(store.project()?.editList?.[0].data.customTitle).toBe('newName');
+    expect(TestBed.inject(ComponentService).component$.value[0].data.customTitle).toBe('newName');
+  });
+
+  it('rejects drops into locked sections and drops from them', () => {
+    const section = sectionFixture('locked', [inputFixture('nested')]);
+    section.reorderEnabled = true;
+    store.project.set(projectFixture({ editList: [{ id: 'locked', data: section }] }));
+    fixture.detectChanges();
+
+    const draggable = {
+      data: inputFixture('palette-item'),
+      dropContainer: { id: 'sectionDropList' },
+    } as CdkDrag;
+    const lockedList = { id: 'locked' } as CdkDropList<FormInputData[]>;
+    const formList = { id: 'sectionDropList' } as CdkDropList<FormInputData[]>;
+
+    expect(component.sectionDropListEnterPredicate(draggable, lockedList)).toBeFalse();
+
+    const draggableFromLockedSection = {
+      data: inputFixture('nested'),
+      dropContainer: lockedList,
+    } as CdkDrag;
+    expect(
+      component.sectionDropListEnterPredicate(draggableFromLockedSection, formList),
+    ).toBeFalse();
   });
 });

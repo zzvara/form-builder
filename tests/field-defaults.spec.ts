@@ -21,8 +21,6 @@ interface DefaultField {
   choose: (page: Page, dialog: Locator) => Promise<string[]>;
   /** The checkbox that switches the default value on and off. */
   toggle?: string;
-  /** Set for a known bug that is reproduced in the running app. */
-  bug?: string;
 }
 
 const defaultInput = (dialog: Locator) => dialog.locator('[formcontrolname="defaultValue"] input');
@@ -74,10 +72,17 @@ const fields: DefaultField[] = [
   },
   {
     component: 'Range Picker',
-    shown: (preview) => preview.locator('input').first(),
+    shown: (preview) => preview.locator('input'),
     reads: 'value',
-    choose: chooseDay,
-    bug: 'The dialog offers a single-date picker as the default of a range, and the stored date makes the range picker throw, so the preview stays empty.',
+    async choose(page, dialog) {
+      const inputs = defaultInput(dialog);
+      await inputs.first().click();
+      await calendarDay(page, '15').click();
+      await calendarDay(page, '20').click();
+      await expect(inputs.nth(0)).toHaveValue(/\.15$/);
+      await expect(inputs.nth(1)).toHaveValue(/\.20$/);
+      return [await inputs.nth(0).inputValue(), await inputs.nth(1).inputValue()];
+    },
   },
   {
     component: 'Time Picker',
@@ -132,7 +137,11 @@ async function expectShown(
 ) {
   const shown = field.shown(preview);
   if (field.reads === 'value') {
-    await expect(shown).toHaveValue(values[0] ?? '', { timeout });
+    const count = field.component === 'Range Picker' ? 2 : 1;
+    await expect(shown).toHaveCount(count);
+    for (let i = 0; i < count; i++) {
+      await expect(shown.nth(i)).toHaveValue(values[i] ?? '', { timeout });
+    }
   } else {
     await expect(shown).toHaveText(values, { timeout });
   }
@@ -150,8 +159,7 @@ for (const field of fields) {
     const dialog = await openSettings(page, holder);
     const values = await field.choose(page, dialog);
     await saveSettings(dialog);
-    test.fail(field.bug !== undefined, field.bug);
-    await expectShown(field, preview, values, field.bug ? 2000 : undefined);
+    await expectShown(field, preview, values);
 
     await saveProject(page);
     await reopenQuestionnaire(page, title);

@@ -70,13 +70,14 @@ describe('JsonService', () => {
     await expectAsync(
       firstValueFrom(service.uploadJson(new File(['text'], 'file.txt', { type: 'text/plain' }))),
     ).toBeRejectedWithError('Invalid file type. Please upload a JSON file.');
-    for (const contents of ['{broken', '{}']) {
-      await expectAsync(
-        firstValueFrom(
-          service.uploadJson(new File([contents], 'file.json', { type: 'application/json' })),
-        ),
-      ).toBeRejectedWithError('Failed to parse JSON file. Please ensure the file is valid.');
-    }
+    await expectAsync(
+      firstValueFrom(
+        service.uploadJson(new File(['{broken'], 'file.json', { type: 'application/json' })),
+      ),
+    ).toBeRejectedWithError('Failed to parse JSON file. Please ensure the file is valid.');
+    await expectAsync(
+      firstValueFrom(service.uploadJson(new File(['{}'], 'file.json', { type: 'application/json' }))),
+    ).toBeRejectedWithError('Invalid project data: The file has no valid project.');
   });
 
   it('exports the project and revokes the generated download URL', async () => {

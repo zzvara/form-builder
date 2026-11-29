@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
+import type { OnInit } from '@angular/core';
 import { ProjectType } from '@app/shared/interfaces/project';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { InfoPageComponent } from './info-page/info-page.component';
 import { ComponentsPageComponent } from './components-page/components-page.component';
@@ -29,16 +30,15 @@ import { FormBuilderStore } from '@app/core/form-builder.store';
 export class FormCreatorComponent implements OnInit {
   ProjectType = ProjectType;
   private readonly destroyRef = inject(DestroyRef);
-
-  constructor(
-    private readonly route: ActivatedRoute,
-    public store: FormBuilderStore
-  ) {}
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  public readonly store = inject(FormBuilderStore);
 
   ngOnInit(): void {
     this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       if (!params['id']) {
-        const type = params['type'] === ProjectType.TEST ? ProjectType.TEST : ProjectType.QUESTIONNAIRE;
+        const type =
+          params['type'] === ProjectType.TEST ? ProjectType.TEST : ProjectType.QUESTIONNAIRE;
         this.store.initNewProject(type);
       }
     });
@@ -53,6 +53,12 @@ export class FormCreatorComponent implements OnInit {
       this.store.setPageStep(1);
     } else if (this.store.canGoNextPage()) {
       this.store.saveProject();
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { id: this.store.projectId() },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
       this.store.nextPage();
     }
   }
