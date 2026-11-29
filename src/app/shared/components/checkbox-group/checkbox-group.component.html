@@ -5,20 +5,17 @@
 
   <nz-checkbox-group
     class="checkbox-group"
-    [(ngModel)]="data.defaultValue"
-    [disabled]="!inlineEdit.enabled"
+    [ngModel]="selectedValues"
+    (ngModelChange)="onSelectionChange($event)"
+    [nzDisabled]="!inlineEdit.enabled"
   >
-    <nz-checkbox-group class="checkbox-group">
-      @for (option of data.defaultValue; track option.value) {
-        <label
-          nz-checkbox
-          [nzValue]="option.value"
-          [nzDisabled]="option.disabled"
-          [ngModel]="option.checked"
-        >
-          {{ option.label }}
-        </label>
-      }
-    </nz-checkbox-group>
+    @for (option of data.defaultValue ?? []; track option.value) {
+      <label nz-checkbox [nzValue]="option.value" [nzDisabled]="option.disabled">
+        {{ option.label }}
+      </label>
+    }
   </nz-checkbox-group>
+  @if (hasRequiredError) {
+    <div class="ant-form-item-explain-error" role="alert">{{ data.requiredMessage }}</div>
+  }
 </nz-form-item>

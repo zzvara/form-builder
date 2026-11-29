@@ -6,6 +6,7 @@
       "HU": "Hungarian"
     },
     "IMPORT": "Import questionnaire in JSON format",
+    "IMPORT_FAILED": "Could not import this file. Check that it is a valid Form Builder project.",
     "HOME": "Back to main page",
     "THEME": {
       "TITLE": "Theme: ",

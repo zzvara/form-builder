@@ -3,7 +3,13 @@
     <ng-container [ngTemplateOutlet]="label"></ng-container>
   }
 
-  <nz-radio-group [(ngModel)]="data.defaultValue" [disabled]="!inlineEdit.enabled">
+  <nz-radio-group
+    role="radiogroup"
+    [ngModel]="data.defaultValue"
+    (ngModelChange)="onSelectionChange($event)"
+    (focusout)="onGroupBlur()"
+    [disabled]="!inlineEdit.enabled"
+  >
     @if (data.isButton) {
       @for (item of data.options; track item) {
         <label nz-radio-button [nzValue]="item.option_id">{{ item.option_description }}</label>
@@ -14,4 +20,7 @@
       }
     }
   </nz-radio-group>
+  @if (hasRequiredError) {
+    <div class="ant-form-item-explain-error" role="alert">{{ data.requiredMessage }}</div>
+  }
 </nz-form-item>

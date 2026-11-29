@@ -20,6 +20,23 @@ export class RadioGroupComponent extends AbstractInput<
   RadioGroupData,
   RadioGroupEditComponent
 > {
+  private hasInteracted = false;
+
+  get hasRequiredError(): boolean {
+    return this.data.required && this.hasInteracted && this.data.defaultValue == null;
+  }
+
+  onSelectionChange(value: number): void {
+    this.data.defaultValue = value;
+    this.hasInteracted = true;
+    this.onEdit(this.data);
+  }
+
+  onGroupBlur(): void {
+    this.hasInteracted = true;
+    this.onEdit(this.data);
+  }
+
   override edit(): void {
     this.modalService
       .openModal({

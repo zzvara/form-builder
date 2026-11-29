@@ -4,6 +4,8 @@ import type { Project } from '@interfaces/project';
 import { ProjectType } from '@interfaces/project';
 import { ProjectService } from './project.service';
 import { mockStorage, projectFixture } from '@app/testing/fixtures';
+import type { FormInputData } from '@interfaces/form-input-data';
+import type { InputData } from '@interfaces/input-data';
 
 interface LocalStorageMock {
   getItem: jasmine.Spy<(key: string) => string | null>;
@@ -113,9 +115,53 @@ describe('ProjectService', () => {
         expect(items[0].title).toBe('Test Project');
         expect(items[0].id).toBeDefined();
       });
-
       expect(localStorage.setItem).toHaveBeenCalled();
     });
+  });
+
+  it('restores serialized date and time limits when loading project history', () => {
+    interface DateBoundsData extends InputData<Date> {
+      minDateValue: Date;
+      maxDateValue: Date;
+      minTimeValue: Date;
+      maxTimeValue: Date;
+    }
+
+    const minDateValue = new Date('2026-03-10T00:00:00.000Z');
+    const maxDateValue = new Date('2026-03-20T00:00:00.000Z');
+    const minTimeValue = new Date('2026-01-01T09:30:00.000Z');
+    const maxTimeValue = new Date('2026-01-01T17:15:00.000Z');
+    const dateInput: FormInputData<DateBoundsData> = {
+      title: 'Date Picker',
+      type: 'DatePickerComponent',
+      codeEditor: { enabled: false },
+      data: { id: 'date', minDateValue, maxDateValue, minTimeValue, maxTimeValue },
+    };
+    const project = projectFixture({
+      editList: [{ id: 'date', data: dateInput }],
+    });
+
+    service.add(project);
+    const historyKey = `project-history-${project.id}`;
+    const savedHistory = localStorageMock.setItem.calls
+      .allArgs()
+      .find(([key]) => key === historyKey)?.[1];
+    expect(savedHistory).toBeDefined();
+    localStorageMock.getItem.and.callFake((key) =>
+      key === historyKey ? (savedHistory ?? null) : null,
+    );
+
+    const restored = service.getProjectVersion(project.id, 1);
+    const restoredData = restored?.editList?.[0].data.data;
+
+    expect(restoredData).toEqual(
+      jasmine.objectContaining({
+        minDateValue,
+        maxDateValue,
+        minTimeValue,
+        maxTimeValue,
+      }),
+    );
   });
 
   describe('remove', () => {

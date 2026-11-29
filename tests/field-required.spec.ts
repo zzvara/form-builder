@@ -59,14 +59,7 @@ interface RequiredField {
   answering?: Answering;
   /** Whether the dialog refuses an empty default value once the field is required. */
   requiresDefault: boolean;
-  /** Set for a known bug that is reproduced in the running app. */
-  bug?: string;
 }
-
-const timeBug =
-  'Ticking Is it required? throws: the message input is bound to a translated label, so the dialog has no message field.';
-const textAreaBug =
-  'The settings dialog has no field for the required message, which is mandatory, so a required text area cannot be saved.';
 
 const fields: RequiredField[] = [
   {
@@ -100,13 +93,11 @@ const fields: RequiredField[] = [
       await page.getByText('Now', { exact: true }).click();
       await question.locator('input[name="inputQuestion"]').click();
     }),
-    bug: timeBug,
   },
   {
     component: 'Text Area (multi-line)',
     requiresDefault: true,
     answering: typing('textarea', 'Some words'),
-    bug: textAreaBug,
   },
   {
     component: 'Dropdown List',
@@ -116,12 +107,12 @@ const fields: RequiredField[] = [
       await page.locator('.ant-select-dropdown').getByTitle('Option 1', { exact: true }).click();
     }),
   },
-  // The previews of Radio group and Checkbox group show no required error.
+  // Radio and checkbox validation have dedicated interaction-triggered cases below.
   { component: 'Radio group', requiresDefault: false },
   { component: 'Checkbox group', requiresDefault: false },
 ];
 
-for (const { component, answering, requiresDefault, bug } of fields) {
+for (const { component, answering, requiresDefault } of fields) {
   const outcome = answering ? 'is reported when emptied' : 'keeps the setting after reopening';
   test(`${component}: a required answer needs its message and ${outcome}`, async ({ page }) => {
     const title = `${component} required`;
@@ -133,8 +124,7 @@ for (const { component, answering, requiresDefault, bug } of fields) {
     const save = dialog.getByRole('button', { name: 'Save', exact: true });
     const requiredMessage = dialog.locator('input[formcontrolname="requiredMessage"]');
     await dialog.getByRole('checkbox', { name: 'Is it required?', exact: true }).check();
-    test.fail(bug !== undefined, bug);
-    await expect(requiredMessage).toBeVisible({ timeout: bug ? 2000 : undefined });
+    await expect(requiredMessage).toBeVisible();
     await expect(
       dialog.getByText('If required, the message cannot be empty.', { exact: true }),
     ).toBeVisible();
@@ -194,6 +184,25 @@ test('Checkbox group: a required answer is reported when the last option is clea
   await expect(error).toHaveCount(0);
   await option.uncheck();
   await expect(option).not.toBeChecked();
-  test.fail(true, 'The checkbox preview does not report a missing required selection.');
-  await expect(error).toBeVisible({ timeout: 2000 });
+  await expect(error).toBeVisible();
+});
+
+test('Radio group: a required answer is reported after leaving the group empty', async ({
+  page,
+}) => {
+  await startQuestionnaire(page, 'Required radio validation');
+  const holder = await addQuestion(page, 'Radio group', 'Choose one');
+  const dialog = await openSettings(page, holder);
+  await dialog.getByRole('checkbox', { name: 'Is it required?', exact: true }).check();
+  await dialog.locator('input[formcontrolname="requiredMessage"]').fill(message);
+  await saveSettings(dialog);
+
+  const group = holder.getByRole('radiogroup');
+  const error = holder.getByText(message, { exact: true });
+  await group.getByRole('radio').first().focus();
+  await page.keyboard.press('Tab');
+  await expect(error).toBeVisible();
+  await group.locator('label[nz-radio]').filter({ hasText: 'Option 1' }).click();
+  await expect(group.getByRole('radio', { name: 'Option 1', exact: true })).toBeChecked();
+  await expect(error).toHaveCount(0);
 });
