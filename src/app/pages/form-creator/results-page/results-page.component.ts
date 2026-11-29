@@ -1,4 +1,4 @@
-import type { OnInit, OnDestroy } from '@angular/core';
+import type { OnInit } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -57,7 +57,7 @@ import { NzPopoverModule } from 'ng-zorro-antd/popover';
     NzPopoverModule,
   ],
 })
-export class ResultsPageComponent implements OnInit, OnDestroy {
+export class ResultsPageComponent implements OnInit {
   private readonly projectService = inject<ProjectService<Project>>(ProjectService);
   private readonly jsonService = inject(JsonService);
   private readonly statisticsService = inject(StatisticsService);
@@ -148,9 +148,5 @@ export class ResultsPageComponent implements OnInit, OnDestroy {
         this.statisticsService.calculateSectionInputStats(this.project()!),
       );
     }
-  }
-
-  ngOnDestroy(): void {
-    this.jsonService.destroy();
   }
 }

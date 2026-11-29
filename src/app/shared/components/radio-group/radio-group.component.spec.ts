@@ -32,6 +32,17 @@ describe('RadioGroupComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('reports a required answer when the empty group loses focus', () => {
+    component.data.required = true;
+    component.data.requiredMessage = 'Choose one';
+
+    component.onGroupBlur();
+    expect(component.hasRequiredError).toBeTrue();
+
+    component.onSelectionChange(1);
+    expect(component.hasRequiredError).toBeFalse();
+  });
+
   it('opens its editor and publishes changes only when saved', () => {
     const open = spyOn(TestBed.inject(ModalServiceService), 'openModal').and.returnValue(
       of(undefined),

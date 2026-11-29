@@ -437,6 +437,24 @@ describe('EditComponent', () => {
     expect(second.sectionInputs.map((input) => input.data!.id)).toEqual(['a', 'b']);
   });
 
+  it('rejects reordering questions within a locked section', () => {
+    const section = sectionFixture('locked', [inputFixture('first'), inputFixture('second')]);
+    section.reorderEnabled = true;
+    component.editList = [{ id: 'locked', data: section }];
+
+    component.dropIntoSection(
+      dropEvent(
+        { id: 'locked', data: section.sectionInputs },
+        { id: 'locked', data: section.sectionInputs },
+        section.sectionInputs[0],
+        0,
+        1,
+      ),
+    );
+
+    expect(section.sectionInputs.map((input) => input.data!.id)).toEqual(['first', 'second']);
+  });
+
   it('accepts question drops and rejects section drops inside a section', () => {
     const list = { data: [] } as unknown as CdkDropList<FormInputData[]>;
     for (const data of [inputFixture(), { id: 'wrapper', data: inputFixture() }]) {

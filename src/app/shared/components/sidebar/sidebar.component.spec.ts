@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { SidebarComponent } from '@components/sidebar/sidebar.component';
 import { inputFixture } from '@app/testing/fixtures';
+import { TranslateService } from '@ngx-translate/core';
 
 describe('SidebarComponent', () => {
   let component: SidebarComponent;
@@ -50,5 +51,23 @@ describe('SidebarComponent', () => {
     component.clearSearch();
     expect(component.searchTerm()).toBe('');
     expect(component.filteredData()).toEqual(groups);
+  });
+
+  it('searches translated component labels', () => {
+    const translate = TestBed.inject(TranslateService);
+    spyOn(translate, 'instant').and.returnValue('Számmező');
+    component.sidebarData = [
+      {
+        groupName: 'Numbers',
+        active: true,
+        dropListConnectedTo: () => [],
+        groupContents: [inputFixture('number', { title: 'COMPONENTS.NUMBER_INPUT.TITLE' })],
+      },
+    ];
+
+    component.searchTerm.set('Számmező');
+    component.filterItems();
+
+    expect(component.filteredData()[0].groupContents).toHaveSize(1);
   });
 });

@@ -69,6 +69,22 @@ describe('TimePickerEditComponent', () => {
     });
   }
 
+  it('preserves the current value when changing the time display format', () => {
+    const value = new Date(2026, 0, 1, 15, 30);
+    const modalData = TestBed.inject(NZ_MODAL_DATA);
+    modalData.defaultValue = value;
+    component.getControl('setDefaultValue')!.setValue(true);
+    component.getStrictControl('defaultValue')!.setValue(null, { emitEvent: false });
+    component.getStrictControl('defaultValue')!.markAsPristine();
+    component.getStrictControl('timeFormat')!.setValue('hh:mm:ss a');
+    component.getStrictControl('use12Hours')!.setValue(true);
+
+    component.saveData();
+
+    expect(modalData.defaultValue).toEqual(value);
+    expect(modalData.defaultValue).not.toBe(value);
+  });
+
   it('does not restrict minutes or seconds when their bound is absent', () => {
     expect(component.getDisabledMinMinutes()).toBeUndefined();
     expect(component.getDisabledMinSeconds()).toBeUndefined();
