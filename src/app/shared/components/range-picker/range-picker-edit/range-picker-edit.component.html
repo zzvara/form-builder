@@ -66,8 +66,7 @@
 
         <nz-form-item>
           <nz-form-control [nzErrorTip]="defaultValueErrorTemplate">
-            <nz-date-picker
-              [nzPlaceHolder]="'COMPONENTS.SELECT_DATE' | translate"
+            <nz-range-picker
               formControlName="defaultValue"
               [nzMode]="getControlValue('mode')"
               [nzFormat]="getFullFormat"
@@ -77,7 +76,7 @@
               [nzShowWeekNumber]="getControlValue('showWeekNumber')"
               [nzShowToday]="true"
               class="full-width"
-            ></nz-date-picker>
+            ></nz-range-picker>
           </nz-form-control>
 
           <ng-template #defaultValueErrorTemplate let-control>

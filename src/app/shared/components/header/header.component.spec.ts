@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { HeaderComponent } from '@components/header/header.component';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { HeaderService } from '@services/header/header.service';
 import { JsonService } from '@services/json.service';
 import { EventService } from '@services/event.service';
@@ -14,6 +14,7 @@ import { LanguageEnum } from '@interfaces/language.enum';
 import { MenuOption } from '@models/menu-option.model';
 import { RoutePath } from '@models/route-path.model';
 import { mockStorage, projectFixture } from '@app/testing/fixtures';
+import { NzMessageService } from 'ng-zorro-antd/message';
 
 describe('HeaderComponent', () => {
   let component: HeaderComponent;
@@ -110,5 +111,16 @@ describe('HeaderComponent', () => {
       queryParams: { type: project.type },
       state: { projectData: imported },
     });
+  });
+
+  it('shows feedback when an import fails', () => {
+    const json = TestBed.inject(JsonService);
+    spyOn(json, 'uploadJson').and.returnValue(throwError(() => new Error('Invalid JSON')));
+    const message = spyOn(TestBed.inject(NzMessageService), 'error');
+    spyOn(TestBed.inject(TranslateService), 'instant').and.returnValue('Could not import.');
+
+    component.uploadJson(new File(['{broken'], 'project.json'));
+
+    expect(message).toHaveBeenCalledOnceWith('Could not import. Invalid JSON');
   });
 });

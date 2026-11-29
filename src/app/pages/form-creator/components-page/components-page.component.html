@@ -1,10 +1,6 @@
 <nz-layout>
   <div>
-    <app-edit
-      [inlineEdit]="inlineEdit"
-      [projectId]="projectId"
-      [versionNum]="currentVersionNum()"
-    ></app-edit>
+    <app-edit [inlineEdit]="inlineEdit()"></app-edit>
 
     <div nz-row id="footerdiv" class="version-footer">
       <div nz-col nzSpan="22" class="footer-spacer"></div>
@@ -14,6 +10,7 @@
           nzType="primary"
           type="submit"
           (click)="nextPage()"
+          [disabled]="isNextButtonDisabled"
           class="next-button"
           nz-tooltip
           [nzTooltipTitle]="'COMPONENTS.NEXT_TOOLTIP' | translate"
@@ -38,8 +35,8 @@
             class="version-selector"
           >
             {{
-              currentVersionNum()
-                ? ('VERSION' | translate) + ' ' + currentVersionNum()
+              store.currentVersion()
+                ? ('VERSION' | translate) + ' ' + store.currentVersion()
                 : ('COMPONENTS.SELECT_VERSION' | translate)
             }}
             <i nz-icon nzType="down"></i>
@@ -55,19 +52,7 @@
           <nz-dropdown-menu #versionMenu="nzDropdownMenu">
             <ul nz-menu>
               @for (version of projectHistory(); track trackByVersion($index, version)) {
-                <li
-                  tabindex="0"
-                  [attr.role]="'menuitem'"
-                  (keydown.enter)="
-                    revertToVersion(version.versionNum);
-                    $event.preventDefault();
-                    $event.stopPropagation()
-                  "
-                  (keydown.space)="$event.preventDefault()"
-                  (keyup.space)="revertToVersion(version.versionNum); $event.stopPropagation()"
-                  nz-menu-item
-                  (click)="revertToVersion(version.versionNum)"
-                >
+                <li nz-menu-item (click)="selectVersion(version.versionNum)">
                   <span>{{ 'VERSION' | translate }} {{ version.versionNum }}</span>
                   <span
                     nz-popover
@@ -105,7 +90,11 @@
           <app-redo-undo (sectionInputsChange)="onSectionInputsChange($event)"></app-redo-undo>
         </div>
         <div class="inline-edit-container">
-          <label nz-checkbox [(ngModel)]="inlineEdit.enabled">
+          <label
+            nz-checkbox
+            [nzChecked]="inlineEdit().enabled"
+            (nzCheckedChange)="onInlineEditChange($event)"
+          >
             {{ 'COMPONENTS.INLINE_EDIT' | translate }}
           </label>
         </div>

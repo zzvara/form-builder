@@ -15,7 +15,7 @@
                 [nzType]="item.data.type | iconType"
                 nzTheme="outline"
               />
-              {{ item.data.title }}
+              {{ item.data.title | translate }}
             </li>
           }
           @if (!diffItem.addedItems.length) {
@@ -37,7 +37,7 @@
                 [nzType]="item.data.type | iconType"
                 nzTheme="outline"
               />
-              {{ item.data.title }}
+              {{ item.data.title | translate }}
             </li>
           }
           @if (!diffItem.removedItems.length) {

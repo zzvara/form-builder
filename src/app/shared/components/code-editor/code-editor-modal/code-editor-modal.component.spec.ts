@@ -56,7 +56,7 @@ describe('CodeEditorModalComponent', () => {
     expect(close).toHaveBeenCalledTimes(1);
   });
 
-  it('inserts selected variables and reloads validation after removing one', () => {
+  it('inserts selected variables and invalidates validation after removing one', () => {
     const editor = jasmine.createSpyObj<CodeEditorComponent>('editor', [
       'insertVariable',
       'reloadJsHint',
@@ -64,11 +64,14 @@ describe('CodeEditorModalComponent', () => {
     component.codeEditorElement = editor;
     component.onEnabledChange(true);
     const variable = { elementId: 'a', title: 'answer', type: T.NUMBER };
-    component.selectedElementCodeMirror.data!.variables = [variable];
+    const variables = [variable];
+    component.selectedElementCodeMirror.data!.variables = variables;
+    component.selectedElementCodeMirror.data!.isValid = true;
     component.insertVariable(0);
     expect(editor.insertVariable).toHaveBeenCalledWith(variable);
     component.removeVariable(new MouseEvent('click'), 0);
-    expect(editor.reloadJsHint).toHaveBeenCalledTimes(1);
+    expect(component.selectedElementCodeMirror.data!.variables).not.toBe(variables);
+    expect(component.selectedElementCodeMirror.data!.isValid).toBeFalse();
     expect(component.selectedElementCodeMirror.data!.variables).toEqual([]);
   });
 

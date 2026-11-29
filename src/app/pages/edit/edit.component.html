@@ -1,6 +1,6 @@
 <nz-layout>
   <nz-sider class="sider-sticky" nzWidth="300px">
-    <app-sidebar [sidebarData]="sideBarData" />
+    <app-sidebar [sidebarData]="sideBarData()" />
   </nz-sider>
   <nz-layout class="inner-layout">
     <nz-content>
@@ -15,6 +15,7 @@
             class="repeated-width"
             ngDefaultControl
             [(ngModel)]="section.repeatByOther"
+            (ngModelChange)="onRepeatedSettingsChange()"
           >
             <nz-option
               [nzValue]="true"
@@ -31,6 +32,7 @@
               class="repeated-width"
               ngDefaultControl
               [(ngModel)]="section.repeatTimes"
+              (ngModelChange)="onRepeatedSettingsChange()"
               nzMin="1"
             />
           }
@@ -43,6 +45,7 @@
               nzAllowClear
               [nzPlaceHolder]="'COMPONENTS.SECTION.REPEATED.PLACEHOLDER' | translate"
               [(ngModel)]="section.referencedInput"
+              (ngModelChange)="onRepeatedSettingsChange()"
             >
               @for (item of section.referencableInputs; track item) {
                 <nz-option [nzLabel]="item" [nzValue]="item"></nz-option>
@@ -57,10 +60,10 @@
         id="sectionDropList"
         cdkDropList
         (cdkDropListDropped)="dropIntoEdit($event)"
-        [cdkDropListData]="editList"
+        [cdkDropListData]="editList()"
         [cdkDropListConnectedTo]="getEditDropListConnectedTo()"
       >
-        @for (edit of editList; track edit.id || $index) {
+        @for (edit of editList(); track edit.id || $index) {
           @if (edit.data | instanceOfSectionList) {
             <nz-card
               [id]="edit.id"
@@ -99,14 +102,14 @@
                 }
                 <app-edit-name
                   [edit]="edit"
-                  [names]="names"
+                  [names]="names()"
                   (updateName)="updateName()"
                 ></app-edit-name>
               </ng-template>
               <ng-template #sectionButtons>
                 <div class="section-buttons">
                   @if (edit.data | instanceOfRepeatedSection) {
-                    @if (!isMobileView) {
+                    @if (!isMobileView()) {
                       <button
                         nz-button
                         nzType="default"
@@ -213,7 +216,7 @@
                   }
                   <app-edit-name
                     [edit]="item"
-                    [names]="names"
+                    [names]="names()"
                     (updateName)="updateName()"
                   ></app-edit-name>
                 </ng-template>
@@ -245,7 +248,7 @@
               }
               <app-edit-name
                 [edit]="edit"
-                [names]="names"
+                [names]="names()"
                 (updateName)="updateName()"
               ></app-edit-name>
             </ng-template>
@@ -275,9 +278,9 @@
       cdkDropList
       [cdkDropListConnectedTo]="[]"
       (cdkDropListDropped)="dropIntoEdit($event)"
-      [cdkDropListData]="editList"
+      [cdkDropListData]="editList()"
     >
-      @for (edit of editList; track edit.id || $index) {
+      @for (edit of editList(); track edit.id || $index) {
         @if (edit.data | instanceOfSectionList) {
           <div class="section-item" cdkDrag [cdkDragData]="edit">
             <div class="section-children">
@@ -403,7 +406,7 @@
   </nz-sider>
 
   <nz-drawer
-    [nzVisible]="repeatedSettingsDrawerVisible"
+    [nzVisible]="repeatedSettingsDrawerVisible()"
     [nzPlacement]="'bottom'"
     [nzHeight]="'60vh'"
     [nzTitle]="'COMPONENTS.SECTION.REPEATED.REPEAT_LABEL' | translate"
@@ -411,11 +414,11 @@
     class="repeated-drawer-outer"
   >
     <ng-container *nzDrawerContent>
-      @if (activeRepeatedSection) {
+      @if (activeRepeatedSection()) {
         <div class="repeated-settings-drawer">
           <ng-container
             [ngTemplateOutlet]="repeatedSettingsFields"
-            [ngTemplateOutletContext]="{ $implicit: activeRepeatedSection, location: 'modal' }"
+            [ngTemplateOutletContext]="{ $implicit: activeRepeatedSection(), location: 'modal' }"
           ></ng-container>
         </div>
       }

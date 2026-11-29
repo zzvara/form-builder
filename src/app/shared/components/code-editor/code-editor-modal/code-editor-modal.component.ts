@@ -98,7 +98,7 @@ export class CodeEditorModalComponent implements OnInit, OnChanges {
   saveModal(): void {
     if (this.selectedElement) {
       this.selectedElement.codeEditor = this.selectedElementCodeMirror;
-      this.closeModal();
+      this.nzModalRef.close(true);
     }
   }
 
@@ -151,11 +151,9 @@ export class CodeEditorModalComponent implements OnInit, OnChanges {
     event.stopPropagation();
 
     if (this.selectedElementCodeMirror.data) {
-      this.selectedElementCodeMirror.data.variables.splice(index, 1);
-    }
-
-    if (this.codeEditorElement && this.selectedElementCodeMirror.data) {
-      this.codeEditorElement.reloadJsHint();
+      this.selectedElementCodeMirror.data.variables =
+        this.selectedElementCodeMirror.data.variables.filter((_, i) => i !== index);
+      this.selectedElementCodeMirror.data.isValid = false;
     }
   }
 

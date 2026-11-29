@@ -89,7 +89,7 @@
     @if (editList) {
       <ng-container
         [ngTemplateOutlet]="nameTemplate"
-        [ngTemplateOutletContext]="{ data: editList.data }"
+        [ngTemplateOutletContext]="{ data: editList!.data }"
       ></ng-container>
     } @else if (editFormInput) {
       <ng-container
