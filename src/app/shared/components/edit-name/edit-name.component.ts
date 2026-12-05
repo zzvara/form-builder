@@ -61,7 +61,7 @@ export class EditNameComponent implements OnChanges {
         JSON.stringify(changes['names'].previousValue) &&
       this.isEditName()
     ) {
-      this.updateNameFieldValidators(this.names);
+      this.updateNameFieldValidators(this.namesExcludingCurrent());
     } else if (
       changes['edit'] &&
       JSON.stringify(changes['edit'].currentValue) !== JSON.stringify(changes['edit'].previousValue)
@@ -99,8 +99,8 @@ export class EditNameComponent implements OnChanges {
 
     if (this.isEditName()) {
       this.form = this.formService.createComponentNameForm(
-        this.names,
-        ('id' in this.edit ? this.edit.data : this.edit).customTitle,
+        this.namesExcludingCurrent(),
+        this.currentName(),
       );
     } else {
       this.form = new FormGroup([]);
@@ -116,5 +116,19 @@ export class EditNameComponent implements OnChanges {
     ]);
     this.form.controls['name'].updateValueAndValidity();
     this.form.updateValueAndValidity();
+  }
+
+  private currentName(): string | undefined {
+    return ('id' in this.edit ? this.edit.data : this.edit).customTitle;
+  }
+
+  private namesExcludingCurrent(): string[] {
+    const names = [...this.names];
+    const currentName = this.currentName();
+    const currentIndex = currentName ? names.indexOf(currentName) : -1;
+    if (currentIndex >= 0) {
+      names.splice(currentIndex, 1);
+    }
+    return names;
   }
 }

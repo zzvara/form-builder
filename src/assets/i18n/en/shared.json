@@ -15,6 +15,7 @@
   },
   "A11Y": {
     "EDIT_PROJECT": "Edit project",
+    "DELETE_PROJECT": "Delete project",
     "SCROLL_TO_COMPONENT": "Scroll to component",
     "HOME": "Back to main page",
     "UNDO": "Undo",

@@ -31,6 +31,22 @@ describe('StatisticsService', () => {
     expect(service.calculateSectionInputStats(project)).toEqual({ Text: 2, Number: 1 });
   });
 
+  it('counts inputs recursively through nested sections', () => {
+    const nestedSection = sectionFixture('nested', [
+      inputFixture('nested-number', { title: 'Number', type: 'NumberInputComponent' }),
+    ]);
+    const outerSection = sectionFixture('outer', [
+      inputFixture('outer-text'),
+      nestedSection as unknown as ReturnType<typeof inputFixture>,
+    ]);
+
+    const project = projectFixture({
+      editList: [{ id: 'outer', data: outerSection }],
+    });
+
+    expect(service.calculateSectionInputStats(project)).toEqual({ Text: 1, Number: 1 });
+  });
+
   it('returns empty statistics for absent or empty edit lists', () => {
     expect(service.calculateSectionInputStats(projectFixture())).toEqual({});
     expect(service.calculateSectionInputStats(projectFixture({ editList: undefined }))).toEqual({});

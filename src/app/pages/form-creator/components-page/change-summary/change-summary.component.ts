@@ -118,4 +118,10 @@ export class ChangeSummaryComponent implements OnInit, OnChanges {
   close(): void {
     this.modalRef?.close();
   }
+
+  getSectionTitle(key: string): string {
+    return key === 'editList'
+      ? 'COMPONENTS.CHANGE_SUMMARY.FORM_COMPONENTS'
+      : 'COMPONENTS.CHANGE_SUMMARY.PROJECT_DETAILS';
+  }
 }

@@ -1,4 +1,5 @@
 {
+  "VERSION": "Version",
   "FORM": {
     "TITLE_REQUIRED": "Title is required",
     "OPTIONAL": "(optional)",

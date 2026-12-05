@@ -105,7 +105,11 @@
           <app-redo-undo (sectionInputsChange)="onSectionInputsChange($event)"></app-redo-undo>
         </div>
         <div class="inline-edit-container">
-          <label nz-checkbox [(ngModel)]="inlineEdit.enabled">
+          <label
+            nz-checkbox
+            [ngModel]="inlineEdit.enabled"
+            (ngModelChange)="setInlineEditEnabled($event)"
+          >
             {{ 'COMPONENTS.INLINE_EDIT' | translate }}
           </label>
         </div>

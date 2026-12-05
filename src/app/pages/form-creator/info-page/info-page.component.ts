@@ -97,6 +97,7 @@ export class InfoPageComponent implements OnInit, OnDestroy {
   readonly formExists = signal(false);
   formId = '';
   readonly saveFailed = signal(false);
+  private typeChangedByUser = false;
 
   form = new FormGroup({
     title: new FormControl('', [Validators.required]),
@@ -126,7 +127,7 @@ export class InfoPageComponent implements OnInit, OnDestroy {
         this.project = project;
         this.initializeForm();
       }
-      if (params['type']) {
+      if (params['type'] && !params['id']) {
         this.project.type =
           params['type'] === ProjectType.TEST ? ProjectType.TEST : ProjectType.QUESTIONNAIRE;
         this.project = { ...this.project };
@@ -165,15 +166,28 @@ export class InfoPageComponent implements OnInit, OnDestroy {
   updateForm() {
     this.project.title = this.form.controls['title'].value!;
     this.project.description = this.form.controls['description'].value!;
-    this.project.type = this.form.controls['type'].value
-      ? ProjectType.TEST
-      : ProjectType.QUESTIONNAIRE;
+    if (!this.typeChangedByUser) {
+      this.project.type = this.form.controls['type'].value
+        ? ProjectType.TEST
+        : ProjectType.QUESTIONNAIRE;
+    }
     this.project.deadline = this.form.controls['deadline'].value!;
     this.project.deadline_checkbox = this.form.controls['hasdeadline'].value!;
     this.project.time_checkbox = this.form.controls['haslimit'].value!;
     if (this.project.time_checkbox) {
       this.project.time_limit = this.form.controls['limit'].value!;
     }
+    this.project = { ...this.project };
+    this.formData.emit(this.project.type);
+  }
+
+  updateType(isTest: boolean) {
+    this.form.controls['type'].setValue(isTest, {
+      emitEvent: false,
+      emitModelToViewChange: false,
+    });
+    this.typeChangedByUser = true;
+    this.project.type = isTest ? ProjectType.TEST : ProjectType.QUESTIONNAIRE;
     this.project = { ...this.project };
     this.formData.emit(this.project.type);
   }

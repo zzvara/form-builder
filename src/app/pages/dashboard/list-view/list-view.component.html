@@ -55,17 +55,18 @@
             nzTheme="outline"
             class="edit-icon"
           ></span>
-          <span
+          <button
+            type="button"
+            [attr.aria-label]="'A11Y.DELETE_PROJECT' | translate"
             nz-popconfirm
             [nzPopconfirmTitle]="'DASHBOARD.DELETE_CONFIRMATION' | translate"
             [nzCancelText]="'GENERAL.CANCEL' | translate"
             [nzOkText]="'GENERAL.OK' | translate"
             (nzOnConfirm)="onDeleteProject(data.id)"
-            nz-icon
-            nzType="delete"
-            nzTheme="outline"
             class="delete-icon"
-          ></span>
+          >
+            <span nz-icon nzType="delete" nzTheme="outline"></span>
+          </button>
         </td>
       </tr>
     }
