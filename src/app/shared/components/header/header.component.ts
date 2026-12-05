@@ -1,4 +1,4 @@
-import type { OnDestroy, OnInit } from '@angular/core';
+import type { OnInit } from '@angular/core';
 import { ChangeDetectionStrategy, Component, signal, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import type { ContextAction } from '@components/header/header.model';
@@ -17,6 +17,7 @@ import { NzDropdownModule } from 'ng-zorro-antd/dropdown';
 import { NzButtonComponent } from 'ng-zorro-antd/button';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzMenuModule } from 'ng-zorro-antd/menu';
+import { NzMessageService } from 'ng-zorro-antd/message';
 
 @Component({
   selector: 'app-header',
@@ -34,12 +35,13 @@ import { NzMenuModule } from 'ng-zorro-antd/menu';
     NzMenuModule,
   ],
 })
-export class HeaderComponent implements OnInit, OnDestroy {
+export class HeaderComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly headerService = inject(HeaderService);
   private readonly jsonService = inject(JsonService);
   private readonly translate = inject(TranslateService);
   private readonly eventService = inject(EventService);
+  private readonly message = inject(NzMessageService);
 
   readonly menuState = this.headerService.options;
   readonly headerOptions = () => this.menuState().options;
@@ -111,24 +113,27 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
-    if (input.files?.length) {
-      const file = input.files[0];
+    const file = input.files?.[0];
+    input.value = '';
+    if (file) {
       this.uploadJson(file);
     }
   }
 
   uploadJson(file: File): void {
-    this.jsonService.uploadJson(file).subscribe((data) => {
-      this.jsonService.setJsonData(data);
-      this.router.navigate([RoutePath.NEW], {
-        queryParams: { type: data.type },
-        state: { projectData: data },
-      });
+    this.jsonService.uploadJson(file).subscribe({
+      next: (data) => {
+        this.jsonService.setJsonData(data);
+        this.router.navigate([RoutePath.NEW], {
+          queryParams: { type: data.type },
+          state: { projectData: data },
+        });
+      },
+      error: (error: unknown) => {
+        const detail = error instanceof Error ? error.message : String(error);
+        this.message.error(`${this.translate.instant('HEADER.IMPORT_FAILED')} ${detail}`);
+      },
     });
-  }
-
-  ngOnDestroy(): void {
-    this.jsonService.destroy();
   }
 
   setLanguage(lang: LanguageEnum): void {

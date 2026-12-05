@@ -4,6 +4,12 @@ import type { Observable } from 'rxjs';
 import { BehaviorSubject } from 'rxjs';
 import { v4 as uuidv4 } from 'uuid';
 
+const dateValueKeys = new Set(['minDateValue', 'maxDateValue', 'minTimeValue', 'maxTimeValue']);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -24,7 +30,30 @@ export class ProjectService<T extends Project> {
     const savedData = localStorage.getItem(this.storageKey);
     if (savedData) {
       this.items = JSON.parse(savedData) as T[];
+      this.items.forEach((project) => this.restoreDateValues(project));
       this.publishProjects();
+    }
+  }
+
+  private restoreDateValues(value: unknown): void {
+    if (Array.isArray(value)) {
+      value.forEach((item) => this.restoreDateValues(item));
+      return;
+    }
+
+    if (!isRecord(value)) {
+      return;
+    }
+
+    for (const [key, child] of Object.entries(value)) {
+      if (dateValueKeys.has(key) && typeof child === 'string') {
+        const date = new Date(child);
+        if (!Number.isNaN(date.getTime())) {
+          value[key] = date;
+        }
+      } else {
+        this.restoreDateValues(child);
+      }
     }
   }
 
@@ -59,6 +88,7 @@ export class ProjectService<T extends Project> {
    * @returns {void}
    */
   add(data: T): void {
+    this.restoreDateValues(data);
     data.id = this.generateNextId();
     const now = new Date().toISOString();
     data.created = now.split('T')[0];
@@ -106,6 +136,7 @@ export class ProjectService<T extends Project> {
   getProjectHistory(projectId: string): ProjectVersion<T>[] {
     const key = `${this.storageKey}-history-${projectId}`;
     let history = JSON.parse(localStorage.getItem(key) ?? '[]') as ProjectVersion<T>[];
+    history.forEach((version) => this.restoreDateValues(version.project));
 
     // ha még nincs bejegyzés, generálunk egyet
     if (history.length === 0) {
@@ -174,6 +205,7 @@ export class ProjectService<T extends Project> {
    * @returns {boolean} True if the project is successfully updated, false otherwise.
    */
   update(id: string, data: T): boolean {
+    this.restoreDateValues(data);
     const index = this.items.findIndex((item) => item.id === id);
     if (index !== -1) {
       const projectHistoryKey = `${this.storageKey}-history-${id}`;

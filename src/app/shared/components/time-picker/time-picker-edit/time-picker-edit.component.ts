@@ -131,7 +131,23 @@ export class TimePickerEditComponent extends AbstractFieldLikeEditForm<
   }
 
   override saveData() {
+    const previousDefaultValue = this.initialValues.defaultValue;
+    const defaultValueControl = this.getStrictControl('defaultValue');
+    const formatChanged =
+      this.initialValues.timeFormat !== this.rawFormData.timeFormat ||
+      this.initialValues.use12Hours !== this.rawFormData.use12Hours;
+
     super.saveData();
+    if (formatChanged && this.getControlValue('setDefaultValue')) {
+      const defaultValue =
+        !defaultValueControl?.touched && previousDefaultValue != null
+          ? previousDefaultValue
+          : this.initialValues.defaultValue;
+      if (defaultValue instanceof Date) {
+        this.initialValues.defaultValue = new Date(defaultValue.getTime());
+      }
+    }
+
     this.initialValues.timeFormat = this.rawFormData.timeFormat;
     this.initialValues.use12Hours = this.rawFormData.use12Hours;
     this.initialValues.hideDisabledOptions = this.rawFormData.hideDisabledOptions;

@@ -29,6 +29,40 @@ export class CheckboxGroupComponent extends AbstractInput<
   CheckboxGroupData,
   CheckboxGroupEditComponent
 > {
+  private hasInteracted = false;
+  private selectedValuesCache: number[] = [];
+
+  get selectedValues(): number[] {
+    const values = (this.data.defaultValue ?? [])
+      .filter((option) => option.checked)
+      .map((option) => option.value);
+    // Keep ngModel stable: writing a fresh array updates the group's signal and schedules another render.
+    if (
+      values.length !== this.selectedValuesCache.length ||
+      values.some((value, index) => value !== this.selectedValuesCache[index])
+    ) {
+      this.selectedValuesCache = values;
+    }
+    return this.selectedValuesCache;
+  }
+
+  get hasRequiredError(): boolean {
+    return (
+      this.data.required &&
+      this.hasInteracted &&
+      !(this.data.defaultValue ?? []).some((option) => option.checked)
+    );
+  }
+
+  onSelectionChange(values: number[]): void {
+    const selected = new Set(values);
+    for (const option of this.data.defaultValue ?? []) {
+      option.checked = selected.has(option.value);
+    }
+    this.hasInteracted = true;
+    this.onEdit(this.data);
+  }
+
   override edit(): void {
     this.modalService
       .openModal({

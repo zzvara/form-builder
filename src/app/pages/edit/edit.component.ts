@@ -147,6 +147,15 @@ export class EditComponent implements OnInit, OnChanges {
       .filter((edit) => this.instanceOfSectionListPipe.transform(edit.data))
       .map((sect) => sect.id);
 
+  private isLockedSection(sectionId: string): boolean {
+    return this.editList.some(
+      (edit) =>
+        this.instanceOfSectionListPipe.transform(edit.data) &&
+        (edit.id === sectionId || edit.data.sectionId === sectionId) &&
+        edit.data.reorderEnabled,
+    );
+  }
+
   getAllFormInputs: () => FormInputData[] = () => {
     return this.editList.flatMap((edit) => {
       if (this.instanceOfSectionListPipe.transform(edit.data)) {
@@ -158,9 +167,11 @@ export class EditComponent implements OnInit, OnChanges {
 
   sectionDropListEnterPredicate: (item: CdkDrag, list: CdkDropList<FormInputData[]>) => boolean = (
     item,
-    _list,
+    list,
   ) =>
     item.data &&
+    !this.isLockedSection(item.dropContainer?.id ?? '') &&
+    !this.isLockedSection(list.id) &&
     (this.instanceOfFormInputDataPipe.transform(item.data) ||
       this.instanceOfFormInputDataPipe.transform(item.data.data));
 
@@ -252,6 +263,13 @@ export class EditComponent implements OnInit, OnChanges {
   dropIntoEdit(
     event: CdkDragDrop<EditList[], EditList[] | FormInputData[], EditList | FormInputData>,
   ): void {
+    if (
+      this.isLockedSection(event.previousContainer.id) ||
+      this.isLockedSection(event.container.id)
+    ) {
+      return;
+    }
+
     // Check if the item was moved within the same container
     if (event.previousContainer === event.container) {
       // Move the item within the array
@@ -340,6 +358,13 @@ export class EditComponent implements OnInit, OnChanges {
   dropIntoSection(
     event: CdkDragDrop<FormInputData[], EditList[] | FormInputData[], EditList | FormInputData>,
   ): void {
+    if (
+      this.isLockedSection(event.previousContainer.id) ||
+      this.isLockedSection(event.container.id)
+    ) {
+      return;
+    }
+
     const eventData: CdkDragDrop<FormInputData[]> = event as CdkDragDrop<FormInputData[]>;
     const draggable: CdkDrag = eventData.item;
     const data: EditList = draggable.data;

@@ -70,6 +70,21 @@
         </label>
       </nz-form-control>
     </nz-form-item>
+    @if (getControlValue('required')) {
+      <nz-form-label [nzRequired]="getControlValue('required')">
+        {{ 'COMPONENTS.PLACEHOLDER_ERROR_REQUIRED' | translate }}
+      </nz-form-label>
+      <nz-form-item>
+        <nz-form-control [nzErrorTip]="requiredErrorMessageTemplate">
+          <input nz-input formControlName="requiredMessage" />
+        </nz-form-control>
+        <ng-template #requiredErrorMessageTemplate let-control>
+          @if (hasErrors(control, 'required')) {
+            <div>{{ 'COMPONENTS.IS_FIELD_REQUIRED' | translate }}</div>
+          }
+        </ng-template>
+      </nz-form-item>
+    }
   </div>
 </form>
 

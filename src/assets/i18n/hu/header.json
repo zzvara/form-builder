@@ -6,6 +6,7 @@
       "HU": "Magyar"
     },
     "IMPORT": "Űrlap importálása JSON formátumban",
+    "IMPORT_FAILED": "A fájl importálása nem sikerült. Ellenőrizd, hogy érvényes Form Builder projektfájl-e.",
     "HOME": "Vissza a főoldalra",
     "THEME": {
       "TITLE": "Téma: ",
