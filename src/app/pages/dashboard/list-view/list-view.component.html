@@ -56,6 +56,13 @@
             class="edit-icon"
           ></span>
           <span
+            tabindex="0"
+            [attr.role]="'button'"
+            [attr.aria-label]="'A11Y.DELETE_PROJECT' | translate"
+            (keydown.enter)="deleteControl.click(); $event.preventDefault(); $event.stopPropagation()"
+            (keydown.space)="$event.preventDefault()"
+            (keyup.space)="deleteControl.click(); $event.stopPropagation()"
+            #deleteControl
             nz-popconfirm
             [nzPopconfirmTitle]="'DASHBOARD.DELETE_CONFIRMATION' | translate"
             [nzCancelText]="'GENERAL.CANCEL' | translate"

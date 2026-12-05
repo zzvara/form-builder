@@ -109,6 +109,13 @@
               nzSize="large"
               [nzDropdownMenu]="languageMenu"
               nz-dropdown
+              [(nzVisible)]="languageMenuVisible"
+              (keydown.enter)="openLanguageMenu($event)"
+              (keydown.space)="openLanguageMenu($event)"
+              (keydown.arrowdown)="openLanguageMenu($event)"
+              (keydown.arrowup)="openLanguageMenu($event, true)"
+              aria-haspopup="menu"
+              [attr.aria-expanded]="languageMenuVisible"
               class="language-selector-button"
             >
               <span
@@ -119,10 +126,11 @@
             </button>
           </div>
           <nz-dropdown-menu #languageMenu="nzDropdownMenu">
-            <ul nz-menu>
+            <ul nz-menu class="language-menu">
               <li
                 tabindex="0"
                 [attr.role]="'menuitem'"
+                (keydown)="focusLanguageOption($event)"
                 (keydown.enter)="
                   setLanguage(LanguageEnum.EN); $event.preventDefault(); $event.stopPropagation()
                 "
@@ -138,6 +146,7 @@
               <li
                 tabindex="0"
                 [attr.role]="'menuitem'"
+                (keydown)="focusLanguageOption($event)"
                 (keydown.enter)="
                   setLanguage(LanguageEnum.HU); $event.preventDefault(); $event.stopPropagation()
                 "

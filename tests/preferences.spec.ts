@@ -115,7 +115,5 @@ test('the version label is translated in Hungarian', async ({ page }) => {
   await startHungarianQuestionnaire(page, 'Verzió');
   const selector = page.locator('.version-selector');
   await expect(selector).toContainText('1');
-  // The VERSION key is missing from both translation files, so the key itself is displayed.
-  test.fail(true, 'The version selector shows the untranslated key VERSION in Hungarian.');
   await expect(selector).not.toContainText('VERSION', { timeout: 2000 });
 });

@@ -1,7 +1,9 @@
 <div class="cs-body">
   @for (diffItem of diffItems(); track $index) {
     <!-- Section header -->
-    <h3 class="cs-section-title">{{ diffItem.key }}</h3>
+    <h3 class="cs-section-title">
+      {{ getSectionTitle(diffItem.key) | translate }}
+    </h3>
 
     <div class="cs-details">
       <!-- Added Inputs: always shown -->
@@ -15,7 +17,7 @@
                 [nzType]="item.data.type | iconType"
                 nzTheme="outline"
               />
-              {{ item.data.title }}
+              {{ item.data.title | translate }}
             </li>
           }
           @if (!diffItem.addedItems.length) {
@@ -37,7 +39,7 @@
                 [nzType]="item.data.type | iconType"
                 nzTheme="outline"
               />
-              {{ item.data.title }}
+              {{ item.data.title | translate }}
             </li>
           }
           @if (!diffItem.removedItems.length) {

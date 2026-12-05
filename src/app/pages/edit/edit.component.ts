@@ -157,12 +157,7 @@ export class EditComponent implements OnInit, OnChanges {
   }
 
   getAllFormInputs: () => FormInputData[] = () => {
-    return this.editList.flatMap((edit) => {
-      if (this.instanceOfSectionListPipe.transform(edit.data)) {
-        return edit.data.sectionInputs;
-      }
-      return edit.data as FormInputData;
-    });
+    return this.editList.flatMap((edit) => this.collectFormInputs(edit.data));
   };
 
   sectionDropListEnterPredicate: (item: CdkDrag, list: CdkDropList<FormInputData[]>) => boolean = (
@@ -537,7 +532,7 @@ export class EditComponent implements OnInit, OnChanges {
 
   isComponentInvalid(edit: EditList): boolean {
     if (this.instanceOfSectionListPipe.transform(edit.data)) {
-      return edit.data.sectionInputs.some((inp) => this.isInputInvalid(inp));
+      return this.collectFormInputs(edit.data).some((inp) => this.isInputInvalid(inp));
     }
 
     return this.isInputInvalid(edit.data as FormInputData);
@@ -597,9 +592,35 @@ export class EditComponent implements OnInit, OnChanges {
   }
 
   private getCustomTitles(): string[] {
-    return this.editList
-      .filter((e) => e.data.customTitle)
-      .map((e) => e.data.customTitle) as string[];
+    const collectTitles = (item: EditList['data']): string[] => {
+      if (this.instanceOfSectionListPipe.transform(item)) {
+        return [
+          ...(item.customTitle ? [item.customTitle] : []),
+          ...item.sectionInputs.flatMap((input) =>
+            this.instanceOfSectionListPipe.transform(input)
+              ? collectTitles(input)
+              : input.customTitle
+                ? [input.customTitle]
+                : [],
+          ),
+        ];
+      }
+      return item.customTitle ? [item.customTitle] : [];
+    };
+
+    return this.editList.flatMap((edit) => collectTitles(edit.data));
+  }
+
+  private collectFormInputs(item: SectionList | FormInputData): FormInputData[] {
+    if (!this.instanceOfSectionListPipe.transform(item)) {
+      return [item];
+    }
+
+    return item.sectionInputs.flatMap((input) =>
+      this.instanceOfSectionListPipe.transform(input)
+        ? this.collectFormInputs(input)
+        : [input],
+    );
   }
 
   returnChildren(sect: SectionList): { title: string; id: string }[] {

@@ -50,6 +50,7 @@ export class HeaderComponent implements OnInit {
   options = MenuOption;
   readonly currentLanguage = signal(LanguageEnum.EN);
   readonly currentTheme = signal(ThemeEnum.LIGHT);
+  languageMenuVisible = false;
 
   LanguageEnum = LanguageEnum;
   ThemeEnum = ThemeEnum;
@@ -140,6 +141,55 @@ export class HeaderComponent implements OnInit {
     this.currentLanguage.set(lang);
     this.translate.use(lang);
     localStorage.setItem(LocalStorageKey.LANGUAGE, lang);
+    this.languageMenuVisible = false;
+  }
+
+  openLanguageMenu(event: Event, focusLast = false): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.languageMenuVisible = true;
+    const focusOption = (attemptsLeft = 10): void => {
+      const items = Array.from(
+        document.querySelectorAll<HTMLElement>('.language-menu [role="menuitem"]'),
+      );
+      const item = focusLast ? items.at(-1) : items[0];
+      if (item) {
+        item.focus();
+      } else if (attemptsLeft > 0) {
+        setTimeout(() => focusOption(attemptsLeft - 1));
+      }
+    };
+    setTimeout(() => focusOption());
+  }
+
+  closeLanguageMenu(event: KeyboardEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.languageMenuVisible = false;
+    document.querySelector<HTMLElement>('.language-selector-button')?.focus();
+  }
+
+  focusLanguageOption(event: KeyboardEvent): void {
+    const current = event.currentTarget as HTMLElement;
+    const menu = current.closest<HTMLElement>('.language-menu');
+    const items = Array.from(menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+    const currentIndex = items.indexOf(current);
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      items[(currentIndex + 1) % items.length]?.focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      items[(currentIndex - 1 + items.length) % items.length]?.focus();
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      items[0]?.focus();
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      items.at(-1)?.focus();
+    } else if (event.key === 'Escape') {
+      this.closeLanguageMenu(event);
+    }
   }
 
   setTheme(theme: ThemeEnum): void {

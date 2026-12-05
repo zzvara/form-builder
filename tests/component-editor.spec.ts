@@ -75,12 +75,6 @@ test.describe('Component editor', () => {
 
     await page.getByRole('checkbox', { name: 'Inline edit', exact: true }).check();
     await expect(page.getByRole('checkbox', { name: 'Inline edit', exact: true })).toBeChecked();
-    // Reproduced in the running app: the toggle updates but the question stays read-only.
-    // Keep the desired behavior executable; remove this annotation when the product is fixed.
-    test.fail(
-      true,
-      'Re-enabling inline edit leaves the question read-only and its preview disabled.',
-    );
     await expect(holder.locator('input[name="inputQuestion"]')).toHaveValue(
       'Name shown in read-only mode',
     );
