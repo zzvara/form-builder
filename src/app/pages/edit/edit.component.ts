@@ -617,9 +617,7 @@ export class EditComponent implements OnInit, OnChanges {
     }
 
     return item.sectionInputs.flatMap((input) =>
-      this.instanceOfSectionListPipe.transform(input)
-        ? this.collectFormInputs(input)
-        : [input],
+      this.instanceOfSectionListPipe.transform(input) ? this.collectFormInputs(input) : [input],
     );
   }
 
