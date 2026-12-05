@@ -1,6 +1,12 @@
 import { AbstractFieldLikeInputs } from '@abstract-classes/abstract-fieldlike-inputs';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, HostListener } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { NumberInputComponentData } from '@components/number-input/interfaces/number-input-component-data';
 import { NumberInputEditComponent } from '@components/number-input/number-input-edit/number-input-edit.component';
@@ -29,7 +35,20 @@ export class NumberInputComponent extends AbstractFieldLikeInputs<
   NumberInputComponentData,
   NumberInputEditComponent
 > {
-  @HostListener('wheel', ['$event'])
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly destroyRef = inject(DestroyRef);
+
+  override ngOnInit(): void {
+    super.ngOnInit();
+    const host = this.host.nativeElement;
+    const preventWheelChange = (event: WheelEvent) => this.preventDisabledWheelChange(event);
+    host.addEventListener('wheel', preventWheelChange, {
+      capture: true,
+      passive: false,
+    });
+    this.destroyRef.onDestroy(() => host.removeEventListener('wheel', preventWheelChange, true));
+  }
+
   preventDisabledWheelChange(event: WheelEvent): void {
     if (!this.inlineEdit.enabled) {
       event.preventDefault();

@@ -41,31 +41,46 @@ test('opens a project, submits the form, and returns home using only the keyboar
   await expect(questionnaireRow(page, title)).toBeVisible();
 });
 
-test('a project can be deleted with the keyboard', async ({ page }) => {
-  const title = 'Keyboard delete';
-  await startQuestionnaire(page, title);
-  await addTextQuestion(page, 'Keyboard question');
-  await saveProject(page);
+for (const key of ['Enter', 'Space']) {
+  test(`a project can be deleted with ${key}`, async ({ page }) => {
+    const title = `Keyboard delete with ${key}`;
+    await startQuestionnaire(page, title);
+    await addTextQuestion(page, 'Keyboard question');
+    await saveProject(page);
 
-  const row = questionnaireRow(page, title);
-  await row.getByRole('button', { name: 'edit', exact: true }).focus();
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Enter');
-  await expect(page.getByText('Delete this project?')).toBeVisible({ timeout: 2000 });
-});
+    const row = questionnaireRow(page, title);
+    await row.getByRole('button', { name: 'Delete project', exact: true }).focus();
+    await page.keyboard.press(key);
+    await expect(page.getByText('Delete this project?')).toBeVisible({ timeout: 2000 });
+    await page.getByRole('button', { name: 'OK', exact: true }).focus();
+    await page.keyboard.press(key);
+    await expect(row).toHaveCount(0);
+  });
+}
 
 test('the language menu can be opened with the keyboard', async ({ page }) => {
   await page.goto('/');
   const language = page.locator('.language-selector-button');
   await language.focus();
   await expect(language).toBeFocused();
-  await page.keyboard.press('Enter');
+  await page.keyboard.press('Space');
   await expect(page.getByRole('menuitem', { name: 'Hungarian', exact: true })).toBeVisible({
     timeout: 2000,
   });
+  await expect(page.getByRole('menuitem', { name: 'English', exact: true })).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(page.getByRole('menuitem', { name: 'Hungarian', exact: true })).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(page.getByRole('menuitem', { name: 'English', exact: true })).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(page.getByRole('menuitem', { name: 'Hungarian', exact: true })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(language).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect(page.getByRole('menuitem', { name: 'English', exact: true })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Űrlapkészítő', exact: true })).toBeVisible();
   await expect(language).toHaveText('Magyar');
+  await expect(language).toBeFocused();
 });

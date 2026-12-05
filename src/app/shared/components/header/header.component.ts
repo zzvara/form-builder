@@ -1,5 +1,10 @@
 import type { OnInit } from '@angular/core';
-import { ChangeDetectionStrategy, Component, signal, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  signal,
+  inject,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import type { ContextAction } from '@components/header/header.model';
 import { MenuOption } from '@models/menu-option.model';
@@ -36,6 +41,8 @@ import { NzMessageService } from 'ng-zorro-antd/message';
   ],
 })
 export class HeaderComponent implements OnInit {
+  private static nextLanguageMenuId = 0;
+  readonly languageMenuId = `language-menu-${HeaderComponent.nextLanguageMenuId++}`;
   private readonly router = inject(Router);
   private readonly headerService = inject(HeaderService);
   private readonly jsonService = inject(JsonService);
@@ -51,9 +58,12 @@ export class HeaderComponent implements OnInit {
   readonly currentLanguage = signal(LanguageEnum.EN);
   readonly currentTheme = signal(ThemeEnum.LIGHT);
   languageMenuVisible = false;
+  private restoreLanguageFocusOnClose = false;
 
   LanguageEnum = LanguageEnum;
   ThemeEnum = ThemeEnum;
+
+  private languageTrigger?: HTMLButtonElement;
 
   ngOnInit(): void {
     this.currentLanguage.set(
@@ -142,21 +152,29 @@ export class HeaderComponent implements OnInit {
     this.translate.use(lang);
     localStorage.setItem(LocalStorageKey.LANGUAGE, lang);
     this.languageMenuVisible = false;
+    this.restoreLanguageTriggerFocus();
   }
 
   openLanguageMenu(event: Event, focusLast = false): void {
     event.preventDefault();
     event.stopPropagation();
+    this.languageTrigger = event.currentTarget as HTMLButtonElement;
+    this.restoreLanguageFocusOnClose = true;
     this.languageMenuVisible = true;
     const focusOption = (attemptsLeft = 10): void => {
       const items = Array.from(
-        document.querySelectorAll<HTMLElement>('.language-menu [role="menuitem"]'),
+        document
+          .getElementById(this.languageMenuId)
+          ?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [],
       );
       const item = focusLast ? items.at(-1) : items[0];
       if (item) {
         item.focus();
+        if (document.activeElement !== item && attemptsLeft > 0) {
+          setTimeout(() => focusOption(attemptsLeft - 1), 25);
+        }
       } else if (attemptsLeft > 0) {
-        setTimeout(() => focusOption(attemptsLeft - 1));
+        setTimeout(() => focusOption(attemptsLeft - 1), 25);
       }
     };
     setTimeout(() => focusOption());
@@ -166,7 +184,19 @@ export class HeaderComponent implements OnInit {
     event.preventDefault();
     event.stopPropagation();
     this.languageMenuVisible = false;
-    document.querySelector<HTMLElement>('.language-selector-button')?.focus();
+    this.restoreLanguageTriggerFocus();
+  }
+
+  onLanguageMenuVisibleChange(visible: boolean): void {
+    if (!visible && this.restoreLanguageFocusOnClose) {
+      this.restoreLanguageFocusOnClose = false;
+      this.restoreLanguageTriggerFocus();
+    }
+  }
+
+  private restoreLanguageTriggerFocus(): void {
+    setTimeout(() => this.languageTrigger?.focus());
+    setTimeout(() => this.languageTrigger?.focus(), 200);
   }
 
   focusLanguageOption(event: KeyboardEvent): void {

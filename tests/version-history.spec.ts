@@ -133,5 +133,5 @@ test('the change summary names added inputs in plain language', async ({ page })
   await openChangeSummary(page, 2);
   const { added } = changeSummary(page);
   await expect(added).toHaveCount(1);
-  await expect(added).not.toHaveText(/^\s*[A-Z][A-Z0-9_]*(\.[A-Z0-9_]+)+\s*$/, { timeout: 2000 });
+  await expect(added).toHaveText('Number Field');
 });

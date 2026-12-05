@@ -21,7 +21,10 @@ export default defineConfig({
 
   use: {
     baseURL,
-    video: 'on',
+    ...(process.env['PLAYWRIGHT_EXECUTABLE_PATH']
+      ? { launchOptions: { executablePath: process.env['PLAYWRIGHT_EXECUTABLE_PATH'] } }
+      : {}),
+    video: process.env['PLAYWRIGHT_NO_VIDEO'] ? 'off' : 'on',
     screenshot: 'only-on-failure',
     trace: 'on-first-retry',
   },

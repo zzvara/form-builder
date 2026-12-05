@@ -110,6 +110,7 @@
               [nzDropdownMenu]="languageMenu"
               nz-dropdown
               [(nzVisible)]="languageMenuVisible"
+              (nzVisibleChange)="onLanguageMenuVisibleChange($event)"
               (keydown.enter)="openLanguageMenu($event)"
               (keydown.space)="openLanguageMenu($event)"
               (keydown.arrowdown)="openLanguageMenu($event)"
@@ -126,7 +127,7 @@
             </button>
           </div>
           <nz-dropdown-menu #languageMenu="nzDropdownMenu">
-            <ul nz-menu class="language-menu">
+            <ul [id]="languageMenuId" nz-menu class="language-menu">
               <li
                 tabindex="0"
                 [attr.role]="'menuitem'"

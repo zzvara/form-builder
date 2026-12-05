@@ -114,6 +114,5 @@ test('shows the whole editor flow in Hungarian without leaking translation keys'
 test('the version label is translated in Hungarian', async ({ page }) => {
   await startHungarianQuestionnaire(page, 'Verzió');
   const selector = page.locator('.version-selector');
-  await expect(selector).toContainText('1');
-  await expect(selector).not.toContainText('VERSION', { timeout: 2000 });
+  await expect(selector).toContainText('Verzió 1');
 });
