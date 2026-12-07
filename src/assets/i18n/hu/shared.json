@@ -15,6 +15,7 @@
   },
   "A11Y": {
     "EDIT_PROJECT": "Projekt szerkesztése",
+    "DELETE_PROJECT": "Projekt törlése",
     "SCROLL_TO_COMPONENT": "Ugrás a komponenshez",
     "HOME": "Vissza a főoldalra",
     "UNDO": "Visszavonás",

@@ -37,12 +37,6 @@ test('input statistics include the questions inside sections', async ({ page }) 
 
   const statistics = await openStatistics(page);
   await expect(statistics.first()).toBeVisible();
-  // Palette-created sections look like inputs, so the section itself is counted and its
-  // questions are skipped.
-  test.fail(
-    true,
-    'Statistics report "Section: 1" instead of counting the two questions inside the section.',
-  );
   await expect(statistics).toHaveText(['Single-line Text Field: 2'], { timeout: 2000 });
 });
 

@@ -81,7 +81,5 @@ test('the last step is renamed as soon as the type switch is toggled', async ({ 
   await expect(steps).toContainText('Results');
   await page.locator('#switch button').click();
   await expect(page.locator('#switch button')).toHaveText('Test');
-  // The template listens for a change event that the switch never emits.
-  test.fail(true, 'The step label only follows the type switch after the form is submitted.');
   await expect(steps).toContainText('Answers', { timeout: 2000 });
 });

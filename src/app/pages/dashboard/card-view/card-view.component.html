@@ -44,15 +44,18 @@
           ></span>
         </ng-template>
         <ng-template #actionDelete>
-          <span
+          <button
+            type="button"
+            [attr.aria-label]="'A11Y.DELETE_PROJECT' | translate"
             nz-popconfirm
+            nzAutofocus="cancel"
+            nzPopconfirmOverlayClassName="project-delete-popconfirm"
             [nzPopconfirmTitle]="'DASHBOARD.DELETE_CONFIRMATION' | translate"
             (nzOnConfirm)="onDeleteProject(project.id)"
-            nz-icon
-            nzType="delete"
-            nzTheme="outline"
             class="delete-icon"
-          ></span>
+          >
+            <span nz-icon nzType="delete" nzTheme="outline"></span>
+          </button>
         </ng-template>
       </nz-card>
     </div>

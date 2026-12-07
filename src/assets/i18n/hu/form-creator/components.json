@@ -36,7 +36,9 @@
     "CHANGE_SUMMARY": {
       "ADDED_INPUTS": "Hozzáadott mezők",
       "CHANGES_SINCE": "Változások a {{version}}. verzió óta",
+      "FORM_COMPONENTS": "Űrlapkomponensek",
       "NONE": "— nincs —",
+      "PROJECT_DETAILS": "Projekt adatai",
       "REMOVED_INPUTS": "Eltávolított mezők"
     },
     "CHARACTER_COUNTER": "Karakterszámláló",

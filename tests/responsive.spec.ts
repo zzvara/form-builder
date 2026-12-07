@@ -67,11 +67,6 @@ test.describe('narrow editor', () => {
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(page.getByRole('textbox', { name: 'Search components' })).toBeVisible();
 
-    // Up to 1200px the stacked layout gives the empty list no height, so nothing can be dropped.
-    test.fail(
-      true,
-      'On windows up to 1200px wide the empty form has a zero-height drop area, so the first component cannot be added.',
-    );
     await expect
       .poll(async () => (await page.locator('#sectionDropList').boundingBox())?.height ?? 0, {
         timeout: 2000,

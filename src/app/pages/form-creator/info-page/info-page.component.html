@@ -60,7 +60,7 @@
           <nz-switch
             formControlName="type"
             id="switch"
-            (change)="updateForm()"
+            (ngModelChange)="updateType($event)"
             [nzCheckedChildren]="'FORM.TEST' | translate"
             [nzUnCheckedChildren]="'FORM.QUESTIONNAIRE' | translate"
           ></nz-switch>

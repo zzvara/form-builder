@@ -54,6 +54,20 @@ describe('TextInputComponent', () => {
     expect(component.maxNumber).toBe(Infinity);
   });
 
+  it('prevents wheel changes while preview editing is disabled', () => {
+    component.data.defaultValue = 5;
+    fixture.componentRef.setInput('inlineEdit', { enabled: false });
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    const valueBeforeWheel = component.data.defaultValue;
+    const wheel = new WheelEvent('wheel', { bubbles: true, cancelable: true });
+
+    input.dispatchEvent(wheel);
+
+    expect(wheel.defaultPrevented).toBeTrue();
+    expect(component.data.defaultValue).toBe(valueBeforeWheel);
+  });
+
   it('round-trips values through a configured prefix and suffix', () => {
     component.data.format = true;
     component.data.formatter = '$ {{..}} USD';

@@ -76,6 +76,10 @@ export class ComponentsPageComponent implements OnInit {
 
   DateFormat = DateFormat;
 
+  setInlineEditEnabled(enabled: boolean): void {
+    this.inlineEdit = { enabled };
+  }
+
   /**
    * If a projectId is defined, it fetches the project history and sets the current version number to the latest version.
    * Otherwise, it defaults the current version number to 1.

@@ -36,7 +36,9 @@
     "CHANGE_SUMMARY": {
       "ADDED_INPUTS": "Added Inputs",
       "CHANGES_SINCE": "Changes made since version {{version}}",
+      "FORM_COMPONENTS": "Form components",
       "NONE": "— none —",
+      "PROJECT_DETAILS": "Project details",
       "REMOVED_INPUTS": "Removed Inputs"
     },
     "CHARACTER_COUNTER": "Character Counter",
