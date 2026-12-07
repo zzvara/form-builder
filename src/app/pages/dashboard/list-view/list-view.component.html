@@ -59,6 +59,8 @@
             type="button"
             [attr.aria-label]="'A11Y.DELETE_PROJECT' | translate"
             nz-popconfirm
+            nzAutofocus="cancel"
+            nzPopconfirmOverlayClassName="project-delete-popconfirm"
             [nzPopconfirmTitle]="'DASHBOARD.DELETE_CONFIRMATION' | translate"
             [nzCancelText]="'GENERAL.CANCEL' | translate"
             [nzOkText]="'GENERAL.OK' | translate"

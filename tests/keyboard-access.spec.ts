@@ -3,7 +3,9 @@ import {
   addTextQuestion,
   questionnaireRow,
   saveProject,
+  startProject,
   startQuestionnaire,
+  testRow,
 } from './helpers/form-builder';
 
 test('the dashboard layout toggle responds to Enter and Space', async ({ page }) => {
@@ -41,21 +43,30 @@ test('opens a project, submits the form, and returns home using only the keyboar
   await expect(questionnaireRow(page, title)).toBeVisible();
 });
 
-for (const key of ['Enter', 'Space']) {
-  test(`a project can be deleted with ${key}`, async ({ page }) => {
-    const title = `Keyboard delete with ${key}`;
-    await startQuestionnaire(page, title);
-    await addTextQuestion(page, 'Keyboard question');
-    await saveProject(page);
+for (const project of [
+  { type: 'Questionnaire', row: questionnaireRow },
+  { type: 'Test', row: testRow },
+] as const) {
+  for (const key of ['Enter', 'Space']) {
+    test(`a ${project.type.toLowerCase()} can be deleted with ${key}`, async ({ page }) => {
+      const title = `Keyboard delete ${project.type} with ${key}`;
+      await startProject(page, project.type, title);
+      await addTextQuestion(page, 'Keyboard question');
+      await saveProject(page);
 
-    const row = questionnaireRow(page, title);
-    await row.getByRole('button', { name: 'Delete project', exact: true }).focus();
-    await page.keyboard.press(key);
-    await expect(page.getByText('Delete this project?')).toBeVisible({ timeout: 2000 });
-    await page.getByRole('button', { name: 'OK', exact: true }).focus();
-    await page.keyboard.press(key);
-    await expect(row).toHaveCount(0);
-  });
+      const row = project.row(page, title);
+      await row.getByRole('button', { name: 'Delete project', exact: true }).focus();
+      await page.keyboard.press(key);
+      await expect(page.getByText('Delete this project?')).toBeVisible({ timeout: 2000 });
+      const cancel = page.getByRole('button', { name: 'Cancel', exact: true });
+      await expect(cancel).toBeFocused();
+      await expect(cancel).toHaveCSS('transition-duration', '0s');
+      await page.keyboard.press('Tab');
+      await expect(page.getByRole('button', { name: 'OK', exact: true })).toBeFocused();
+      await page.keyboard.press(key);
+      await expect(row).toHaveCount(0);
+    });
+  }
 }
 
 test('the language menu can be opened with the keyboard', async ({ page }) => {
