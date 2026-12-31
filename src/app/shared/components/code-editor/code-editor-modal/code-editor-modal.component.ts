@@ -151,14 +151,15 @@ export class CodeEditorModalComponent implements OnInit, OnChanges {
     event.stopPropagation();
 
     if (this.selectedElementCodeMirror.data) {
-      this.selectedElementCodeMirror.data.variables.splice(index, 1);
+      this.selectedElementCodeMirror.data.variables =
+        this.selectedElementCodeMirror.data.variables.filter((_, i) => i !== index);
+      this.cdr.markForCheck();
     }
 
     if (this.codeEditorElement && this.selectedElementCodeMirror.data) {
       this.codeEditorElement.reloadJsHint();
     }
   }
-
   private getSelectedElement() {
     if (this.elementId && this.elementId !== '') {
       this.selectedElement = this.componentService.getItemById(this.elementId);

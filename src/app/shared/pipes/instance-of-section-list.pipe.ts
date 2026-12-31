@@ -10,18 +10,17 @@ import { LayoutEnum } from '@pages/edit/interfaces/layout-enum';
 export class InstanceOfSectionListPipe implements PipeTransform {
   transform(object: unknown): object is SectionList {
     if (typeof object !== 'object' || object === null) return false;
-    const section = object as Partial<SectionList> & { id?: string };
+    const section = object as Partial<SectionList> & { id?: string; data?: { id?: string } };
     if (
       ('sectionId' in section && 'layout' in section && 'sectionInputs' in section) ||
       section.type === 'SectionComponent' ||
       section.type === 'RepeatedSectionComponent'
     ) {
-      section.sectionId = section.sectionId ?? section.id;
+      section.sectionId = section.sectionId ?? section.id ?? section.data?.id;
       section.layout = section.layout ?? LayoutEnum.VERTICAL;
       section.sectionInputs = section.sectionInputs ?? [];
       return true;
-    } else {
-      return false;
     }
+    return false;
   }
 }

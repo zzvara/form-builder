@@ -29,7 +29,7 @@ export class ModalService {
     return this.modal.create({
       nzTitle: this.translate.instant('COMPONENTS.SECTION.MODAL_RADIO_GROUP_TITLE'),
       nzContent: CodeEditorModalComponent,
-      nzData: { elementId: section.data.id },
+      nzData: { elementId: section.sectionId ?? section.data?.id },
     });
   }
 }

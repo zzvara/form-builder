@@ -210,6 +210,7 @@ export class CodeEditorComponent implements OnInit, OnDestroy, OnChanges, AfterV
   }
 
   reloadJsHint(): void {
+    this.generatedVariable = this.generateVariable();
     this.lintRevision++;
     this.validatedDoc = undefined;
     this.updateCodeEditor.emit({ isValid: false });
